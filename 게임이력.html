@@ -200,7 +200,7 @@
 <body>
   <div class="container">
     <nav class="top-nav">
-      <a href="index.html" class="nav-btn">← 이력서로 돌아가기</a>
+      <a href="index.html" onclick="if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { history.back(); return false; }" class="nav-btn">← 이력서로 돌아가기</a>
     </nav>
 <header><h1>게임 플레이 이력</h1>
 </header>
