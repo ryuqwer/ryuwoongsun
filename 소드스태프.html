@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>소드 X 스태프 × 화산귀환 콜라보 분석</title>
+  <style>
+    :root {
+      --ink: #1E1A1D;
+      --ink-2: #2E282B;
+      --text: #4A4246;
+      --muted: #6E6266;
+      --paper: #FAF6F1;
+      --paper-2: #F3ECE4;
+      --line: #E4E0DC;
+      --stone: #C3B9B6;
+      --plum: #B8324F;
+      --blossom: #E8909F;
+      --white: #FFFDF9;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+      background: #E9E3DC;
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 16px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .serif { font-family: "Noto Serif KR", "Batang", "바탕", serif; }
+
+    /* 상단 네비게이션 */
+    .top-nav { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+    .back-btn {
+      display: inline-flex; align-items: center;
+      padding: 8px 16px; font-size: 0.9rem; font-weight: 700;
+      color: var(--white); background: var(--plum);
+      border-radius: 8px; text-decoration: none; white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+    .back-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* 슬라이드 카드 */
+    .slide {
+      position: relative;
+      background: var(--paper);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 24px rgba(30, 26, 29, 0.08);
+      padding: 40px 44px 36px;
+      margin-bottom: 24px;
+    }
+    .slide.dark { background: var(--ink); color: var(--stone); }
+    .slide-no { position: absolute; top: 18px; right: 22px; font-size: 0.8rem; font-weight: 700; color: var(--stone); }
+    .kicker { font-size: 0.8rem; font-weight: 700; color: var(--plum); letter-spacing: 0.06em; margin-bottom: 6px; }
+    .slide.dark .kicker { color: var(--blossom); }
+    h2 { font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 1.8rem; font-weight: 800; color: var(--ink); margin-bottom: 24px; line-height: 1.35; }
+    .slide.dark h2 { color: var(--white); }
+    h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    p { margin-bottom: 8px; }
+    strong { color: var(--ink); }
+    .small { font-size: 0.9rem; }
+    .note { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+    ul.dots { list-style: none; }
+    ul.dots li { position: relative; padding-left: 16px; margin-bottom: 6px; }
+    ul.dots li::before { content: ""; position: absolute; left: 2px; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--plum); }
+
+    /* 표지 */
+    .cover { padding: 76px 52px; }
+    .cover h1 { font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 2.7rem; font-weight: 800; color: var(--white); line-height: 1.25; margin: 10px 0 22px; }
+    .cover h1 span { color: var(--blossom); }
+    .cover p { color: var(--stone); max-width: 560px; margin: 0; }
+
+    /* 레이아웃 */
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(2, 1fr); }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    .g5 { grid-template-columns: repeat(5, 1fr); }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+    .card.tint { background: var(--paper-2); border-color: transparent; }
+    .card.ink { background: var(--ink); border-color: var(--ink); color: var(--stone); }
+    .card.ink h3, .card.ink strong { color: var(--white); }
+    .label { font-size: 0.78rem; font-weight: 700; color: var(--plum); margin-bottom: 2px; }
+    .card.ink .label { color: var(--blossom); }
+    .callout {
+      margin-top: 18px; padding: 16px 20px; border-radius: 10px;
+      background: var(--ink); color: var(--white); font-weight: 600;
+    }
+    .callout .hl { color: var(--blossom); }
+
+    /* 통계 */
+    .stat { text-align: center; padding: 22px 12px; }
+    .stat .big { font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 2.4rem; font-weight: 800; color: var(--plum); line-height: 1.1; }
+    .stat .cap { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+    /* 표 */
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; background: var(--white); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; word-break: keep-all; }
+    th { background: var(--ink); color: var(--white); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    td.key { width: 130px; font-weight: 700; color: var(--plum); }
+
+    /* 타임라인 */
+    .timeline { position: relative; padding-left: 26px; }
+    .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--stone); }
+    .tl { position: relative; padding-bottom: 14px; }
+    .tl::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--stone); }
+    .tl.key::before { background: var(--plum); border-color: var(--plum); }
+    .tl .date { font-weight: 800; color: var(--ink); font-size: 0.92rem; }
+    .tl.key .date { color: var(--plum); }
+    .tl p { margin: 0; font-size: 0.92rem; }
+    .tl.key p { font-weight: 700; color: var(--ink); }
+
+    /* 캐릭터 */
+    .char { text-align: center; padding: 20px 12px; }
+    .char .seal {
+      width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%;
+      background: var(--ink); color: var(--blossom);
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 1.5rem; font-weight: 800;
+    }
+    .char.free .seal { background: var(--plum); color: var(--white); }
+    .char h3 { font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 1.15rem; }
+    .char p { font-size: 0.85rem; margin: 0; }
+
+    /* 번호 카드 */
+    .idx { font-family: "Noto Serif KR", "Batang", "바탕", serif; font-size: 1.4rem; font-weight: 800; color: var(--plum); line-height: 1; margin-bottom: 8px; }
+
+    @media (max-width: 720px) {
+      .slide { padding: 32px 22px 26px; }
+      .g3, .g4, .g5 { grid-template-columns: 1fr 1fr; }
+      .g2 { grid-template-columns: 1fr; }
+      .cover h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top-nav">
+    <a href="새원본.html" class="back-btn">← 이력서로 돌아가기</a>
+  </nav>
+
+  <!-- 1. 표지 -->
+  <section class="slide dark cover">
+    <div class="kicker">게임 분석 리포트 · 2026.11</div>
+    <h1>소드 X 스태프<br><span>× 화산귀환 콜라보</span></h1>
+    <p>볼트레이 게임즈의 방치형 라이트 RPG와 네이버웹툰 「화산귀환」의 런칭 콜라보 분석</p>
+  </section>
+
+  <!-- 2. 한눈에 보기 -->
+  <section class="slide">
+    <span class="slide-no">2</span>
+    <div class="kicker">SUMMARY</div>
+    <h2>한눈에 보기</h2>
+    <div class="grid g4">
+      <div class="card stat"><div class="big">1,000만</div><div class="cap">글로벌 누적 이용자 (회사 발표)</div></div>
+      <div class="card stat"><div class="big">1위</div><div class="cap">국내 출시 후 앱스토어 인기 순위</div></div>
+      <div class="card stat"><div class="big">20위</div><div class="cap">국내 출시 후 구글 플레이 매출 순위</div></div>
+      <div class="card stat"><div class="big">3주</div><div class="cap">콜라보 기간 (11.11 ~ 12.1)</div></div>
+    </div>
+    <div class="callout">국내 출시 1주일 만에 인지도 높은 무협 웹툰 IP를 붙여 초반 유입과 이용자 잔존을 함께 노린 <span class="hl">‘런칭 부스터형’ 콜라보</span></div>
+  </section>
+
+  <!-- 3. 게임 개요 -->
+  <section class="slide">
+    <span class="slide-no">3</span>
+    <div class="kicker">01 · 게임 조사</div>
+    <h2>게임 개요</h2>
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td class="key">게임명</td><td>소드 X 스태프 (Sword x Staff)</td></tr>
+      <tr><td class="key">개발·서비스</td><td>볼트레이 게임즈 (BOLTRAY GAMES) — 전작 「Dragon POW!」, 직접 개발·퍼블리싱</td></tr>
+      <tr><td class="key">장르</td><td>방치형 라이트 RPG, ‘Third Way RPG’를 표방</td></tr>
+      <tr><td class="key">플랫폼</td><td>모바일 (Android · iOS)</td></tr>
+      <tr><td class="key">출시</td><td>글로벌 2026.05.19 · 국내·동남아 2026.11.04</td></tr>
+      <tr><td class="key">수익 모델</td><td>무료 다운로드 + 인게임 재화 충전 (인앱 결제)</td></tr>
+    </table>
+  </section>
+
+  <!-- 4. 출시 타임라인 -->
+  <section class="slide">
+    <span class="slide-no">4</span>
+    <div class="kicker">01 · 게임 조사</div>
+    <h2>출시 타임라인</h2>
+    <div class="timeline">
+      <div class="tl"><div class="date">2025.11</div><p>미국·영국·브라질 등 9개국에서 Android 한정 CBT</p></div>
+      <div class="tl"><div class="date">2026.03</div><p>글로벌 사전예약 시작 (Android · iOS)</p></div>
+      <div class="tl"><div class="date">2026.05.19</div><p>글로벌 정식 출시</p></div>
+      <div class="tl"><div class="date">2026.06</div><p>「이 멋진 세계에 축복을!(코노스바)」 콜라보 (6월 15일 종료)</p></div>
+      <div class="tl"><div class="date">2026.10.16</div><p>국내 출시일 확정 발표 · 사전 커마 이벤트 「쏘~미더 커마」 시작</p></div>
+      <div class="tl key"><div class="date">2026.11.04</div><p>국내·동남아 정식 출시</p></div>
+      <div class="tl key" style="padding-bottom:0;"><div class="date">2026.11.11</div><p>화산귀환 콜라보 오픈 (12월 1일까지)</p></div>
+    </div>
+  </section>
+
+  <!-- 5. 핵심 게임성 -->
+  <section class="slide">
+    <span class="slide-no">5</span>
+    <div class="kicker">01 · 게임 조사</div>
+    <h2>핵심 게임성: ‘Third Way RPG’</h2>
+    <div class="grid g3">
+      <div class="card"><h3>24시간 방치 성장</h3><p class="small" style="margin:0;">접속하지 않아도 경험치와 장비가 자동으로 쌓인다</p></div>
+      <div class="card"><h3>듀얼 클래스 전환</h3><p class="small" style="margin:0;">레벨을 유지한 채 두 직업을 자유롭게 오간다</p></div>
+      <div class="card"><h3>200개 이상 스킬 조합</h3><p class="small" style="margin:0;">간편한 오토배틀에 전략적인 빌드를 더했다</p></div>
+      <div class="card"><h3>커스터마이징</h3><p class="small" style="margin:0;">자유로운 외형 꾸미기와 다양한 스킨</p></div>
+      <div class="card"><h3>탐험 모드</h3><p class="small" style="margin:0;">동료 ‘판타몬’과 숨겨진 퀘스트·보물을 찾는다</p></div>
+      <div class="card"><h3>2D · SD 아트</h3><p class="small" style="margin:0;">산뜻한 일러스트와 아기자기한 SD 캐릭터</p></div>
+    </div>
+    <p class="note">매체 평가: Pocket Gamer는 ‘Third Way’라는 표현은 다소 과장됐지만 완성도는 좋다고 평가</p>
+  </section>
+
+  <!-- 6. 국내 출시 마케팅 -->
+  <section class="slide">
+    <span class="slide-no">6</span>
+    <div class="kicker">01 · 게임 조사</div>
+    <h2>국내 출시 마케팅</h2>
+    <div class="grid g2">
+      <div class="card">
+        <div class="label">출시 기념 이벤트</div>
+        <h3>총 1,000만 원 규모 경품</h3>
+        <ul class="dots small">
+          <li>24K 순금 골드바 2돈 (1명)</li>
+          <li>iPhone 18 Pro (1명)</li>
+          <li>Galaxy Watch Ultra 2 (2명)</li>
+          <li>AirPods Max 2 (3명)</li>
+          <li>로지텍 G PRO X 2 헤드셋 (5명)</li>
+          <li>배달 상품권 (10명) · 참여자 전원 쿠폰</li>
+        </ul>
+      </div>
+      <div class="card ink">
+        <div class="label">사전 커마 이벤트</div>
+        <h3>「쏘~미더 커마」</h3>
+        <p class="small">이벤트 페이지에서 캐릭터 포스터를 만들어 SNS에 공유(#쏘미더커마). 미리 만든 캐릭터는 출시 후 캐릭터 코드로 연동할 수 있다.</p>
+        <p class="small" style="margin:0;">한국 한정 무기와 신규 스킨, 출석·성장 미션 보상도 함께 제공</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 화산귀환 -->
+  <section class="slide dark">
+    <span class="slide-no">7</span>
+    <div class="kicker">02 · 콜라보 조사</div>
+    <h2>「화산귀환」</h2>
+    <p style="max-width:720px;">무협 웹소설(작가 비가)을 원작으로 한 네이버웹툰. 화산파의 ‘매화검존’ 청명이 백 년 뒤 아이의 몸으로 되살아나 몰락한 화산파를 다시 일으키는 이야기다.</p>
+    <div class="grid g3" style="margin-top:18px;">
+      <div class="card ink" style="background:var(--ink-2);border-color:var(--ink-2);"><div class="label">기간</div><strong>2026.11.11 ~ 12.01</strong></div>
+      <div class="card ink" style="background:var(--ink-2);border-color:var(--ink-2);"><div class="label">캐릭터</div><strong>화산파 5인이 동료로 등장</strong></div>
+      <div class="card ink" style="background:var(--ink-2);border-color:var(--ink-2);"><div class="label">공개 흐름</div><strong>10.28 예고 → 11.04 재예고 → 11.11 오픈</strong></div>
+    </div>
+  </section>
+
+  <!-- 8. 콜라보 캐릭터 -->
+  <section class="slide">
+    <span class="slide-no">8</span>
+    <div class="kicker">02 · 콜라보 조사</div>
+    <h2>콜라보 캐릭터: 화산파 5인</h2>
+    <div class="grid g5">
+      <div class="card char"><div class="seal">청</div><h3>청명</h3><p>한정 코스튬<br>(무복·헤어)</p></div>
+      <div class="card char"><div class="seal">백</div><h3>백천</h3><p>한정 코스튬<br>(무복·헤어)</p></div>
+      <div class="card char"><div class="seal">유</div><h3>유이설</h3><p>한정 코스튬<br>(무복·헤어)</p></div>
+      <div class="card char free"><div class="seal">윤</div><h3>윤종</h3><p>7일 출석으로<br>무료 획득</p></div>
+      <div class="card char"><div class="seal">조</div><h3>조걸</h3><p>콜라보 동료</p></div>
+    </div>
+    <p class="small" style="margin-top:16px;">무료 콜라보 동료에게는 원작 화산파 검술을 활용한 스킬이 들어간다.</p>
+    <p class="note" style="margin-top:4px;">청명·백천·유이설·조걸의 획득 방식(뽑기, 패키지 등)은 공개 자료에서 확인되지 않았다.</p>
+  </section>
+
+  <!-- 9. 콜라보 콘텐츠 -->
+  <section class="slide">
+    <span class="slide-no">9</span>
+    <div class="kicker">02 · 콜라보 조사</div>
+    <h2>콜라보 콘텐츠</h2>
+    <table>
+      <tr><th>분류</th><th>내용</th></tr>
+      <tr><td class="key">무공·스킬</td><td>화산파 검법 스킬</td></tr>
+      <tr><td class="key">무기·아이템</td><td>매화검, 암향백매화, 매화문 단패, 매화향 옥병, 육합공 심법</td></tr>
+      <tr><td class="key">코스튬</td><td>청명·백천·유이설 무복·헤어스타일 한정 코스튬</td></tr>
+      <tr><td class="key">하우징</td><td>화산파 콘셉트 꾸미기: 매화나무, 화산 봉우리 스킨</td></tr>
+      <tr><td class="key">숨겨진 요소</td><td>화산파 동료 5인이 무작위로 플레이어의 집을 방문</td></tr>
+      <tr><td class="key">스토리·이벤트</td><td>콜라보 특별 스토리, 퍼즐 이벤트</td></tr>
+      <tr><td class="key">이모티콘</td><td>콜라보 기념 신규 6종 + 웹툰 이모티콘 10종</td></tr>
+    </table>
+  </section>
+
+  <!-- 10. 팬아트 이벤트 -->
+  <section class="slide">
+    <span class="slide-no">10</span>
+    <div class="kicker">02 · 콜라보 조사</div>
+    <h2>커뮤니티 이벤트: 제3회 팬아트</h2>
+    <div class="grid" style="grid-template-columns: 2fr 3fr;">
+      <div class="card tint stat" style="display:flex;flex-direction:column;justify-content:center;">
+        <div class="big">1,000만 원</div>
+        <div class="cap">총 경품 규모</div>
+        <p class="small" style="margin:12px 0 0;">주제: ‘소드 X 스태프’와 ‘화산귀환’</p>
+      </div>
+      <div class="card">
+        <div class="label">주요 경품</div>
+        <ul class="dots small">
+          <li>컬래버 한정 골드바 2돈</li>
+          <li>웹툰 「화산귀환」 단행본 1~8권</li>
+          <li>랜덤 피규어 세트</li>
+          <li>상금 150만 원</li>
+          <li>인게임 보상</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">응모 기간·방법은 공식 홈페이지와 네이버 라운지에서 확인 필요 (기사에 미기재)</p>
+  </section>
+
+  <!-- 11. 콜라보 전략의 특징 -->
+  <section class="slide">
+    <span class="slide-no">11</span>
+    <div class="kicker">03 · 분석</div>
+    <h2>콜라보 전략의 특징</h2>
+    <div class="grid g3">
+      <div class="card"><div class="idx">01</div><h3>런칭 콜라보</h3><p class="small" style="margin:0;">출시 1주 뒤에 투입해 2주 차 이탈 구간을 메운다</p></div>
+      <div class="card"><div class="idx">02</div><h3>지역 맞춤 IP</h3><p class="small" style="margin:0;">글로벌은 코노스바, 한국은 화산귀환</p></div>
+      <div class="card"><div class="idx">03</div><h3>이색 조합</h3><p class="small" style="margin:0;">SD 판타지에 무협을 더한 ‘SD 화산파’</p></div>
+      <div class="card"><div class="idx">04</div><h3>무료 캐릭터</h3><p class="small" style="margin:0;">윤종을 7일 출석으로 지급해 잔존을 유도</p></div>
+      <div class="card"><div class="idx">05</div><h3>외형 중심 과금</h3><p class="small" style="margin:0;">핵심 인물을 코스튬·하우징에 배치</p></div>
+      <div class="card"><div class="idx">06</div><h3>팬덤 연계</h3><p class="small" style="margin:0;">팬아트·이모티콘·집 방문으로 바이럴 유도</p></div>
+    </div>
+  </section>
+
+  <!-- 12. 기대 효과와 리스크 -->
+  <section class="slide">
+    <span class="slide-no">12</span>
+    <div class="kicker">03 · 분석</div>
+    <h2>기대 효과와 리스크</h2>
+    <table>
+      <tr><th>기대 효과</th><th>리스크 · 관찰 포인트</th></tr>
+      <tr><td>원작 팬층의 신규 유입</td><td>무협 팬과 SD 방치형 RPG 이용자층이 얼마나 겹치는지 불확실</td></tr>
+      <tr><td>출시 초반 화제성·매출 순위 유지</td><td>3주라는 짧은 기간이 끝난 뒤 이탈 가능성</td></tr>
+      <tr><td>무료 윤종 지급으로 7일 잔존 유도</td><td>핵심 캐릭터(청명)의 획득 난이도와 과금 강도에 대한 반응</td></tr>
+      <tr><td>팬아트·이모티콘으로 커뮤니티 활성화</td><td>무공 표현·캐릭터 해석 등 원작 고증에 대한 팬 평가</td></tr>
+    </table>
+  </section>
+
+  <!-- 13. 앞으로 확인할 지표 -->
+  <section class="slide">
+    <span class="slide-no">13</span>
+    <div class="kicker">03 · 분석</div>
+    <h2>앞으로 확인할 지표</h2>
+    <div class="grid g3">
+      <div class="card"><div class="idx">1</div><h3>매출 순위 변화</h3><p class="small" style="margin:0;">콜라보 기간(11.11 ~ 12.1) 동안 구글 플레이 매출 순위 추이. 출시 직후 20위가 기준점</p></div>
+      <div class="card"><div class="idx">2</div><h3>종료 후 리텐션</h3><p class="small" style="margin:0;">12월 1일 이후 이용자 유지 여부와 후속 콜라보 발표</p></div>
+      <div class="card"><div class="idx">3</div><h3>이용자 반응</h3><p class="small" style="margin:0;">네이버 라운지·커뮤니티의 콜라보 만족도와 원작 고증 평가</p></div>
+    </div>
+  </section>
+
+  <!-- 14. 출처 -->
+  <section class="slide">
+    <span class="slide-no">14</span>
+    <div class="kicker">REFERENCES</div>
+    <h2>출처</h2>
+    <ul class="dots small">
+      <li>게임메카 — 방치형 신작 소드 x 스태프, 화산귀환 컬래버 열렸다</li>
+      <li>게임메카 — 소드 x 스태프, 11월 4일 출시 확정 (2026.10.28)</li>
+      <li>인벤 글로벌 — Sword x Staff 화산귀환 콜라보 정식 오픈</li>
+      <li>인벤 글로벌 — Sword x Staff 11월 4일 정식 출시 확정</li>
+      <li>루리웹 — 소드 x 스태프, 오늘(4일) 국내 정식 출시</li>
+      <li>Pocket Gamer — Southeast Asia launch &amp; Webtoon collaboration</li>
+      <li>Pocket Gamer — Konosuba collaboration</li>
+      <li>GamingonPhone — Closed beta test on Android</li>
+      <li>games.gg — Sword x Staff 개요 (글로벌 출시 5/19)</li>
+      <li>소드 X 스태프 공식 네이버 라운지</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

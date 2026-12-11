@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모바일 게임 매출 데이터 분석</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --border: #e5e7eb;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic";
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 48px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    /* 상단 네비게이션 바 */
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .nav-btn:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    blockquote {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 500;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+    .contact-info {
+      list-style: none;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .contact-info a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-info a:hover {
+      text-decoration: underline;
+      color: var(--primary);
+    }
+    section {
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--primary);
+      border-radius: 2px;
+    }
+    .item {
+      margin-bottom: 20px;
+    }
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+    .sub-text {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+    .card {
+      background-color: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    .detail-list {
+      list-style-type: none;
+      margin-bottom: 12px;
+    }
+    .detail-list li {
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .detail-list li strong {
+      color: #374151;
+      display: inline-block;
+      width: 80px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .accomplishments {
+      margin-left: 20px;
+      margin-top: 6px;
+      color: #374151;
+      font-size: 0.95rem;
+    }
+    .accomplishments li {
+      margin-bottom: 4px;
+    }
+  
+    /* 공부기록 페이지 전용 */
+    .chapter { font-size: 1.1rem; font-weight: 700; color: #111827; margin: 24px 0 10px; }
+    .md-list { margin-left: 20px; color: #374151; font-size: 0.95rem; }
+    .md-list > li { margin-bottom: 6px; }
+    .md-sub { margin-left: 20px; margin-top: 4px; color: var(--text-sub); list-style: circle; }
+    .md-sub li { margin-bottom: 3px; }
+    code { background: var(--primary-light); color: var(--primary); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; font-family: Consolas, monospace; }
+    a { color: var(--primary); }
+    .md-p { color: #374151; font-size: 0.95rem; margin: 12px 0 6px; }
+    .md-indent { color: var(--text-sub); font-size: 0.95rem; margin: 0 0 8px 20px; padding-left: 10px; border-left: 2px solid var(--border); }
+    p.sub-text { margin-bottom: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; word-break: keep-all; }
+    th { background: #fafbfc; font-weight: 700; color: #111827; white-space: nowrap; }
+    td { color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="새원본.html" class="nav-btn">← 이력서로 돌아가기</a>
+    </nav>
+<header><h1>모바일 게임 매출 데이터 분석</h1>
+</header>
+<ul class="md-list">
+<li>분석 자료: 모바일인덱스 실시간 매출 순위 (2026-09-03, 09-17, 10-01 / 구글 플레이 및 앱스토어)
+</li></ul>
+<section><h2>1. 결론 및 분석(플레이) 대상 게임</h2>
+<h3 class="chapter">결론</h3>
+<p class="sub-text">국내 모바일 시장은 전통 대형 MMORPG의 입지가 견고하지만, 대형 IP를 라이트한 시스템과 결합해 높은 잔존율과 고매출을 동시에 챙기는 'IP 기반 방치형/캐주얼 RPG'가 최상위권의 필수 축으로 완전히 자리잡았다.</p>
+<h3 class="chapter">플레이(분석)해야 할 게임: 메이플 키우기 (NEXON)</h3>
+<p class="md-p"><strong>선정 이유</strong>:</p>
+<p class="md-indent">세 시점(9/3, 9/17, 10/1) 동안 구글에서 7위 → 6위 → 8위, 앱스토어에서 4위 → 4위 → 5위를 기록하며 양대 마켓 톱10을 한 번도 벗어나지 않고 유지했다.</p>
+<p class="md-indent">리니지M 같은 정통 하드코어 MMORPG나 단순 양산형 캐주얼과 달리, 강력한 PC 원작 IP를 모바일 방치형 공식에 성공적으로 안착시켜 장기 매출을 방어하고 있다.</p>
+<p class="md-indent">같은 넥슨 라인업인 FC 시리즈나 마비노기 모바일 사이에서도 가장 꾸준하고 높은 순위를 유지하고 있어 시스템적 완성도를 분석할 가치가 가장 높다.</p>
+</section>
+<section><h2>2. 무엇을 해야 하는가 (실행 방안)</h2>
+<p class="md-p"><strong>초반 성장 동선 및 스테이지 정체 구간 체감</strong>: 직접 계정을 생성해 1~3일 차 플레이를 진행하며, 피로도를 낮추는 방치 시스템과 유저를 묶어두는 수동 조작 요소의 비중 확인</p>
+<p class="md-p"><strong>원작 IP 이식 및 BM 설계 역기획</strong>: 원작의 장비/스킬 성장 체계를 방치형 BM(장비/동료 뽑기, 패스권, 광고 스킵)으로 어떻게 치환해 과금 저항을 낮췄는지 분석</p>
+<p class="md-p"><strong>타 키우기 류와의 차별점 도출</strong>: 하위권에 머무는 쿠키런 키우기, 스톤에이지 키우기 등과 비교해 메이플 키우기만이 톱10을 유지하는 코어 루프상의 차이점 정리</p>
+</section>
+<section><h2>3. 데이터에서 찾은 추가 분석 내용</h2>
+<p class="md-p"><strong>스토어별 유저 성향과 매출 격차</strong>:</p>
+<p class="md-indent">서브컬처/액션 RPG인 명조(10/1 기준 앱스토어 1위 vs 구글 22위)와 스포츠 게임인 컴투스프로야구V26(앱스토어 3위 vs 구글 25위)은 iOS 매출 쏠림이 뚜렷하다.</p>
+<p class="md-indent">반면 리니지W, 오딘 등 정통 국내 MMORPG는 구글 플레이에서 훨씬 더 안정적으로 순위를 방어한다.</p>
+<p class="md-p"><strong>신작의 런칭 효과 감소 곡선</strong>: 9/17에 양대 마켓 1위를 찍었던 신작 '이클립스: 더 어웨이크닝'은 2주 만에 구글 2위, 앱스토어 9위로 하락하며 초기 마케팅 효과 이후 잔존율 방어가 주요 과제임을 보여준다.</p>
+<p class="md-p"><strong>기념일 이벤트의 직접적인 매출 화력</strong>: 트릭컬 리바이브가 3주년 600뽑기 이벤트를 기점으로 구글 36위에서 6위로 급상승해, 라이브 서비스 게임에서 대형 프로모션이 미치는 파급력을 증명했다.</p>
+</section>
+  </div>
+</body>
+</html>

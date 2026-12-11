@@ -27,7 +27,7 @@
       padding: 40px 20px;
     }
     .container {
-      max-width: 780px;
+      width: 100%;
       margin: 0 auto;
       background: var(--card-bg);
       padding: 48px 40px;
@@ -39,6 +39,7 @@
     .top-nav {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 24px;
       padding-bottom: 12px;
@@ -55,6 +56,7 @@
       background-color: var(--primary);
       border-radius: 8px;
       text-decoration: none;
+      white-space: nowrap;
       transition: background-color 0.2s ease, transform 0.1s ease;
     }
     .nav-btn:hover {
@@ -63,6 +65,45 @@
     }
     .nav-btn:active {
       transform: translateY(0);
+    }
+    /* 게임 분석 묶음 버튼 + 펼침 메뉴 */
+    .nav-group {
+      position: relative;
+    }
+    button.nav-btn {
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .nav-toggle .caret {
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+    .nav-toggle[aria-expanded="true"] {
+      background-color: #1d4ed8;
+    }
+    .nav-toggle[aria-expanded="true"] .caret {
+      transform: rotate(180deg);
+    }
+    .nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .nav-menu[hidden] {
+      display: none;
+    }
+    .nav-menu .nav-btn {
+      justify-content: flex-start;
     }
     header {
       border-bottom: 2px solid var(--border);
@@ -184,8 +225,31 @@
   <div class="container">
     <!-- 상단 기획서 이동 네비게이션 -->
     <nav class="top-nav">
-      <a href="hunt_core_event.html" target="_blank" class="nav-btn">
-        📄 이벤트 기획서 보기 (Hunt Core)
+      <a href="공부기록.html" class="nav-btn">
+        공부 기록 보기
+      </a>
+      <a href="hunt_core_event.html" class="nav-btn">
+        이벤트 기획서 보기
+      </a>
+      <a href="게임이력.html" class="nav-btn">
+        게임 플레이 이력 보기
+      </a>
+      <a href="데이터분석.html" class="nav-btn">
+        데이터 분석 보기
+      </a>
+      <div class="nav-group">
+        <button type="button" class="nav-btn nav-toggle" id="analysis-toggle" aria-expanded="false" aria-controls="analysis-menu">
+          게임 분석 보기 <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-menu" id="analysis-menu" hidden>
+          <a href="트릭컬.html" class="nav-btn">트릭컬 시스템 분석 보기</a>
+          <a href="운빨.html" class="nav-btn">운빨존많겜 과금 분석 보기</a>
+          <a href="니케.html" class="nav-btn">니케 순위 분석 보기</a>
+          <a href="소드스태프.html" class="nav-btn">소드 X 스태프 콜라보 분석 보기</a>
+        </div>
+      </div>
+      <a href="sugarrush.html" class="nav-btn">
+        설탕 조각 사수대 (게임) 플레이
       </a>
     </nav>
 
@@ -193,50 +257,169 @@
       <h1>류웅선</h1>
       <blockquote>상상을 지속 가능한 메커니즘으로 구현하는 기획자</blockquote>
       <ul class="contact-info">
-        <li>📧 이메일: <a href="mailto:ryuwoongsun03@gmail.com">ryuwoongsun03@gmail.com</a>[cite: 1]</li>
+        <li>이메일: <a href="mailto:ryuwoongsun03@gmail.com">ryuwoongsun03@gmail.com</a></li>
+        <li style="margin-top: 8px;">
+          <span class="tag">게임 기획 지망</span>
+          <span class="tag">ISFP</span>
+          <span class="tag">Unity</span>
+          <span class="tag">책임감</span>
+        </li>
       </ul>
     </header>
 
     <section>
-      <h2>학력</h2>
+      <h2>학력 및 경력</h2>
       <div class="item">
         <div class="item-title">유한대학교 | 컴퓨터공학과 게임콘텐츠전공</div>
         <div class="sub-text">2022.03 ~ 현재</div>
+        <div class="sub-text">소프트웨어학과 게임콘텐츠전공 · 2022.03 ~ 2027.02 (재학 중)</div>
+      </div>
+      <div class="item">
+        <div class="item-title">육군 병장 만기 전역</div>
+        <div class="sub-text">2024.02 ~ 2025.08 · 대한민국 육군</div>
       </div>
       <div class="item">
         <div class="item-title">청라고등학교</div>
         <div class="sub-text">2019.03 ~ 2022.02</div>
+        <div class="sub-text">인천청라고등학교 졸업</div>
       </div>
     </section>
 
     <section>
-      <h2>경력</h2>
-      <div class="item">
-        <div class="sub-text">항목</div>
+      <h2>기술 스펙</h2>
+      <div class="card">
+        <ul class="detail-list">
+          <li>
+            <strong>개발</strong>
+            <span class="tag">Unity · 중급</span>
+            <span class="tag">C# · 활용 경험</span>
+            <span class="tag">Visual Studio · 활용 경험</span>
+          </li>
+          <li>
+            <strong>디자인·기획</strong>
+            <span class="tag">Figma · 활용 경험</span>
+            <span class="tag">Blender · 활용 경험</span>
+          </li>
+          <li>
+            <strong>도구·협업</strong>
+            <span class="tag">Git / GitHub · 기초</span>
+            <span class="tag">Claude Code · 활용 경험</span>
+            <span class="tag">Obsidian · 기초</span>
+          </li>
+          <li style="margin-top: 10px;">
+            <strong>기타</strong>
+            <ul class="accomplishments">
+              <li>AI 활용 코딩</li>
+              <li>강의형 학습 선호</li>
+              <li>Blender — 예상치 못하게 잘 맞음</li>
+            </ul>
+          </li>
+        </ul>
       </div>
     </section>
 
     <section>
       <h2>프로젝트 경험</h2>
       <div class="card">
-        <h3>언럭키 히어로즈 <span style="font-size: 0.9rem; font-weight: normal; color: #6b7280;">(2026.03 ~ 2026.06)</span>[cite: 1]</h3>
+        <h3>언럭키 히어로즈 <span style="font-size: 0.9rem; font-weight: normal; color: #6b7280;">(2026.03 ~ 2026.06)</span></h3>
         <ul class="detail-list">
-          <li><strong>구분</strong> 기타[cite: 1]</li>
-          <li><strong>역할</strong> UI/UX 디자인 (팀 4명 중 1명)[cite: 1]</li>
+          <li><strong>구분</strong> 기타</li>
+          <li><strong>형태</strong> 팀 프로젝트 · 4인</li>
+          <li><strong>역할</strong> UI/UX 디자인 (팀 4명 중 1명)</li>
+          <li><strong>소개</strong> 랜덤 타워 디펜스류 게임. 실제 배포 후 사용자 피드백을 받은 경험이 있습니다.</li>
           <li>
-            <strong>사용 기술</strong>[cite: 1]
-            <span class="tag">Unity</span>[cite: 1]
-            <span class="tag">Git Hub</span>[cite: 1]
+            <strong>사용 기술</strong>
+            <span class="tag">Unity</span>
+            <span class="tag">Git Hub</span>
+            <span class="tag">팀 협업</span>
+            <span class="tag">실제 배포</span>
           </li>
           <li style="margin-top: 10px;">
-            <strong>주요 업무</strong>[cite: 1]
+            <strong>주요 업무</strong>
             <ul class="accomplishments">
-              <li>게임 에셋 및 UI 제작[cite: 1]</li>
+              <li>게임 에셋 및 UI 제작</li>
+              <li>UI/UX 전반 디자인 담당</li>
+              <li>팀원과의 디자인 방향 조율 — 커뮤니케이션의 중요성 체감</li>
+              <li>실제 배포까지 완료, 사용자 피드백 수집 경험</li>
+              <li>명확한 업무 분배가 팀 성과의 핵심임을 배움</li>
             </ul>
           </li>
         </ul>
       </div>
     </section>
+
+    <section>
+      <h2>목표</h2>
+      <div class="item">
+        <div class="item-title">커리어 목표</div>
+        <ul class="accomplishments">
+          <li>희망 직무: 게임 기획자</li>
+          <li>단기: 자격증 취득</li>
+          <li>장기: 대형 게임 회사 취업</li>
+          <li>선호: 안정성이 높은 규모 있는 회사</li>
+        </ul>
+      </div>
+      <div class="item">
+        <div class="item-title">협업 스타일</div>
+        <ul class="accomplishments">
+          <li>팀에서 팀원 역할로 최선을 다함</li>
+          <li>피드백 수용도 높음, 적극 반영</li>
+          <li>핵심 가치: 명확한 업무 분배</li>
+          <li>충돌 시 중재·수용 중심</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>가치관 &amp; 철학</h2>
+      <div class="item">
+        <div class="item-title">협업 철학</div>
+        <div class="sub-text">
+          저에게 있어 협업에서 가장 중요한 것은 <strong>명확한 업무 분배</strong>입니다.
+          팀 프로젝트의 실패 경험에서 배운 가장 큰 교훈입니다.
+          의견 충돌 시에는 상황을 먼저 지켜보고, 심각해지면 중재에 나섭니다.
+          본인이 당사자일 때는 상대방 의견을 최대한 경청하고 수용합니다.
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-title">작업 철학</div>
+        <div class="sub-text">
+          <strong>좋은 결과물 = 오류가 적고 완성도 있는 것.</strong><br>
+          배운 내용을 실제 제작에 활용할 때 가장 큰 보람을 느낍니다.
+          창의성보다 안정성을, 이상보다 실용을 중시합니다.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>마지막으로</h2>
+      <blockquote>"말보다 결과로 신뢰를 쌓는 사람이 되겠습니다."</blockquote>
+      <div class="sub-text">
+        화려한 말보다 <strong>완성된 결과물로 증명</strong>하는 것을 중요하게 생각합니다.
+        신중하게 판단하고, 맡은 일은 끝까지 책임지겠습니다.
+      </div>
+    </section>
   </div>
+  <script>
+    // 게임 분석 버튼: 누르면 아래에 분석 페이지 버튼들을 펼치고, 다시 누르거나 바깥을 누르면 닫는다
+    (function () {
+      var toggle = document.getElementById('analysis-toggle');
+      var menu = document.getElementById('analysis-menu');
+      function setOpen(open) {
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(menu.hidden);
+      });
+      document.addEventListener('click', function (e) {
+        if (!menu.hidden && !menu.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
+      });
+    })();
+  </script>
 </body>
 </html>

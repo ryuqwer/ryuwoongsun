@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게임 플레이 이력</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --border: #e5e7eb;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic";
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 48px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    /* 상단 네비게이션 바 */
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .nav-btn:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    blockquote {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 500;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+    .contact-info {
+      list-style: none;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .contact-info a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-info a:hover {
+      text-decoration: underline;
+      color: var(--primary);
+    }
+    section {
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--primary);
+      border-radius: 2px;
+    }
+    .item {
+      margin-bottom: 20px;
+    }
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+    .sub-text {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+    .card {
+      background-color: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    .detail-list {
+      list-style-type: none;
+      margin-bottom: 12px;
+    }
+    .detail-list li {
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .detail-list li strong {
+      color: #374151;
+      display: inline-block;
+      width: 80px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .accomplishments {
+      margin-left: 20px;
+      margin-top: 6px;
+      color: #374151;
+      font-size: 0.95rem;
+    }
+    .accomplishments li {
+      margin-bottom: 4px;
+    }
+  
+    /* 공부기록 페이지 전용 */
+    .chapter { font-size: 1.1rem; font-weight: 700; color: #111827; margin: 24px 0 10px; }
+    .md-list { margin-left: 20px; color: #374151; font-size: 0.95rem; }
+    .md-list > li { margin-bottom: 6px; }
+    .md-sub { margin-left: 20px; margin-top: 4px; color: var(--text-sub); list-style: circle; }
+    .md-sub li { margin-bottom: 3px; }
+    code { background: var(--primary-light); color: var(--primary); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; font-family: Consolas, monospace; }
+    a { color: var(--primary); }
+    .md-p { color: #374151; font-size: 0.95rem; margin: 12px 0 6px; }
+    .md-indent { color: var(--text-sub); font-size: 0.95rem; margin: 0 0 8px 20px; padding-left: 10px; border-left: 2px solid var(--border); }
+    p.sub-text { margin-bottom: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; word-break: keep-all; }
+    th { background: #fafbfc; font-weight: 700; color: #111827; white-space: nowrap; }
+    td { color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="새원본.html" class="nav-btn">← 이력서로 돌아가기</a>
+    </nav>
+<header><h1>게임 플레이 이력</h1>
+</header>
+<section><h2>PC</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">순번</th><th style="text-align:left">앱</th><th style="text-align:center">기간</th><th style="text-align:center">레벨/티어</th><th style="text-align:center">장르</th><th style="text-align:left">게임 설명</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left">철권</td><td style="text-align:center">3년</td><td style="text-align:center">Tekken God Supreme</td><td style="text-align:center">3D 대전 격투 게임</td><td style="text-align:left">직관적인 조작감과 횡이동으로 얻는 타격감과 심리전이 매력이며<br>상대방을 이겼을 때 오는 쾌감이 게임을 계속 플레이하게 한다</td></tr></tbody></table></div>
+</section>
+<section><h2>모바일</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">순번</th><th style="text-align:left">앱</th><th style="text-align:center">기간</th><th style="text-align:center">레벨/티어</th><th style="text-align:center">장르</th><th style="text-align:left">게임 설명</th></tr></thead><tbody><tr><td style="text-align:center">2</td><td style="text-align:left">Fate grand order</td><td style="text-align:center">9년</td><td style="text-align:center">136</td><td style="text-align:center">턴제RPG</td><td style="text-align:left">매력적인 세계관과 스토리, 캐릭터들이 강점으로 주로 메인 스토리를 클리어하고 캐릭터들을 모으는 재미가 있다.</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left">제우스: 오만의 신</td><td style="text-align:center">4시간</td><td style="text-align:center">28</td><td style="text-align:center">MMORPG</td><td style="text-align:left">그리스 신화를 바탕으로 한 웅장한 세계관과 화려한 전투 연출이 매력이며<br>초반부터 장비를 강화하며 캐릭터가 강해지는 성장의 재미가 있다</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left">메이플 키우기</td><td style="text-align:center">6시간</td><td style="text-align:center">92</td><td style="text-align:center">방치형 RPG</td><td style="text-align:left">익숙한 메이플스토리 캐릭터와 몬스터를 가볍게 즐길 수 있고<br>접속하지 않아도 쌓이는 보상 덕분에 짧은 시간에도 빠르게 성장한다</td></tr><tr><td style="text-align:center">5</td><td style="text-align:left">리니지M</td><td style="text-align:center">3시간</td><td style="text-align:center">30</td><td style="text-align:center">MMORPG</td><td style="text-align:left">클래식한 리니지 감성의 필드와 사냥이 인상적이며<br>혈맹 중심의 공성전 콘텐츠가 이 게임의 핵심이라는 점을 체감할 수 있었다</td></tr><tr><td style="text-align:center">6</td><td style="text-align:left">WOS: 화이트아웃 서바이벌</td><td style="text-align:center">4시간</td><td style="text-align:center">용광로 Lv.8</td><td style="text-align:center">전략 시뮬레이션</td><td style="text-align:left">혹한 속에서 생존자들의 마을을 운영하는 독특한 설정이 인상적이며<br>자원을 관리하며 도시를 키워 가는 재미가 있다</td></tr><tr><td style="text-align:center">7</td><td style="text-align:left">SOL: enchant</td><td style="text-align:center">3시간</td><td style="text-align:center">22</td><td style="text-align:center">MMORPG</td><td style="text-align:left">수려한 그래픽과 인챈트(강화) 시스템이 특징으로<br>장비를 맞춰 가며 더 높은 사냥터에 도전하는 성취감이 있다</td></tr><tr><td style="text-align:center">8</td><td style="text-align:left">킹샷:Kingshot</td><td style="text-align:center">4시간</td><td style="text-align:center">성 Lv.7</td><td style="text-align:center">전략 시뮬레이션</td><td style="text-align:left">왕국을 건설하고 영웅을 육성하는 전략 게임으로<br>짧은 시간에도 건설과 연구를 진행할 수 있어 틈틈이 플레이하기 좋다</td></tr><tr><td style="text-align:center">9</td><td style="text-align:left">로블록스 (Roblox)</td><td style="text-align:center">6시간</td><td style="text-align:center">-</td><td style="text-align:center">샌드박스</td><td style="text-align:left">유저들이 직접 만든 다양한 게임을 하나의 앱에서 즐길 수 있어<br>친구들과 매번 새로운 장르를 함께 플레이하는 재미가 있다</td></tr><tr><td style="text-align:center">10</td><td style="text-align:left">가십하버: 합성 &amp; 스토리 게임</td><td style="text-align:center">3시간</td><td style="text-align:center">9</td><td style="text-align:center">머지 퍼즐</td><td style="text-align:left">아이템을 합성해 항구 마을을 복원하는 과정과<br>등장인물들의 비밀이 풀려 가는 스토리가 다음 장을 계속 궁금하게 만든다</td></tr><tr><td style="text-align:center">11</td><td style="text-align:left">로얄 매치 Royal Match</td><td style="text-align:center">6시간</td><td style="text-align:center">100</td><td style="text-align:center">퍼즐(매치3)</td><td style="text-align:left">짧은 한 판 안에서 부스터를 언제 쓸지 고민하는 전략성이 있고<br>성을 꾸며 나가는 보상이 꾸준한 동기부여가 된다</td></tr><tr><td style="text-align:center">12</td><td style="text-align:left">라스트 워: 서바이벌</td><td style="text-align:center">4시간</td><td style="text-align:center">본부 Lv.8</td><td style="text-align:center">전략 시뮬레이션</td><td style="text-align:left">좀비 사태 속에서 기지를 키우고 부대를 편성하는 게임으로<br>병력을 조합해 적을 막아 내는 전략적인 재미가 있다</td></tr></tbody></table></div>
+</section>
+  </div>
+</body>
+</html>

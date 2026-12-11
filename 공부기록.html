@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스터디 플래너: 인생 유니티 교과서</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --border: #e5e7eb;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic";
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 48px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    /* 상단 네비게이션 바 */
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .nav-btn:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    blockquote {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 500;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+    .contact-info {
+      list-style: none;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .contact-info a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-info a:hover {
+      text-decoration: underline;
+      color: var(--primary);
+    }
+    section {
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--primary);
+      border-radius: 2px;
+    }
+    .item {
+      margin-bottom: 20px;
+    }
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+    .sub-text {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+    .card {
+      background-color: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    .detail-list {
+      list-style-type: none;
+      margin-bottom: 12px;
+    }
+    .detail-list li {
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .detail-list li strong {
+      color: #374151;
+      display: inline-block;
+      width: 80px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .accomplishments {
+      margin-left: 20px;
+      margin-top: 6px;
+      color: #374151;
+      font-size: 0.95rem;
+    }
+    .accomplishments li {
+      margin-bottom: 4px;
+    }
+  
+    /* 공부기록 페이지 전용 */
+    .chapter { font-size: 1.1rem; font-weight: 700; color: #111827; margin: 24px 0 10px; }
+    .md-list { margin-left: 20px; color: #374151; font-size: 0.95rem; }
+    .md-list > li { margin-bottom: 6px; }
+    .md-sub { margin-left: 20px; margin-top: 4px; color: var(--text-sub); list-style: circle; }
+    .md-sub li { margin-bottom: 3px; }
+    code { background: var(--primary-light); color: var(--primary); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; font-family: Consolas, monospace; }
+    a { color: var(--primary); }
+    .md-p { color: #374151; font-size: 0.95rem; margin: 12px 0 6px; }
+    .md-indent { color: var(--text-sub); font-size: 0.95rem; margin: 0 0 8px 20px; padding-left: 10px; border-left: 2px solid var(--border); }
+    p.sub-text { margin-bottom: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; word-break: keep-all; }
+    th { background: #fafbfc; font-weight: 700; color: #111827; white-space: nowrap; }
+    td { color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="새원본.html" class="nav-btn">← 이력서로 돌아가기</a>
+    </nav>
+<header><h1>스터디 플래너: 인생 유니티 교과서</h1>
+<blockquote><strong>"나는 성장 가능성이 있다. 왜냐하면 부족하기 때문이다. 부족함은 조금씩 채워 나가면 된다."</strong></blockquote>
+</header>
+<section><h2>목표 &amp; 보상</h2>
+<ul class="md-list">
+<li><strong>최종 목표:</strong> 9월 28일까지 PART 1 완주하기!
+</li>
+<li><strong>목표 달성 시 느낌:</strong> 뿌듯함과 "이렇게 하면 괜찮을 것 같은데?"라는 자신감과 확신
+</li>
+<li><strong>달성 보상:</strong> 하루 동안 공부 없이 좋아하는 게임 마음껏 하기 + 맛있는 저녁 먹기
+</li></ul>
+</section>
+<section><h2>공부 진행 방식</h2>
+<ol class="md-list">
+<li><strong>이론:</strong> 저자가 정리해 둔 지식 습득 및 핵심 개념 요약, 목차 기반 인출 테스트
+</li>
+<li><strong>실습:</strong> 실제로 배운 예제 코드를 에디터에서 직접 구현하고 에러 마주하기
+</li>
+<li><strong>응용:</strong> 배운 내용을 바탕으로 작은 변형 과제 및 직접 기능 확장해보기
+</li>
+<li><strong>보충:</strong> 잘 모르는 개념은 유튜브에서 찾아보고 링크 기록해두기
+</li></ol>
+</section>
+<section><h2>PART 1 학습 계획표</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">챕터 / 목차</th><th style="text-align:center">단계</th><th style="text-align:center">계획 일자</th><th style="text-align:center">완료 여부</th><th style="text-align:left">참고 유튜브 링크 / 자료</th><th style="text-align:left">실습 및 응용 메모</th></tr></thead><tbody><tr><td style="text-align:left">기초 문법 익히기</td><td style="text-align:center">이론</td><td style="text-align:center">09.10</td><td style="text-align:center">V</td><td style="text-align:left"><a href="https://www.youtube.com/results?search_query=유니티+C%23+변수+자료형" target="_blank" rel="noopener">C# 변수와 자료형</a></td><td style="text-align:left">변수·조건문·반복문·함수 요약</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">실습</td><td style="text-align:center">09.11</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">Debug.Log로 구구단 출력</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">응용</td><td style="text-align:center">09.12</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">점수에 따라 등급(A~F) 출력하는 함수</td></tr><tr><td style="text-align:left">슈팅게임 제작/ 프로토타입 버전 제작</td><td style="text-align:center">이론</td><td style="text-align:center">09.13</td><td style="text-align:center">V</td><td style="text-align:left"><a href="https://www.youtube.com/results?search_query=유니티+Input+Transform+이동" target="_blank" rel="noopener">Input과 Transform 이동</a></td><td style="text-align:left">게임 오브젝트·컴포넌트 구조 이해</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">실습</td><td style="text-align:center">09.14</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">플레이어 이동 + 총알 발사</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">응용</td><td style="text-align:center">09.15</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">대각선 이동 속도 보정 (normalized)</td></tr><tr><td style="text-align:left"><strong>알파타입 버전</strong></td><td style="text-align:center">이론</td><td style="text-align:center">09.16</td><td style="text-align:center">V</td><td style="text-align:left"><a href="https://www.youtube.com/results?search_query=유니티+프리팹+Instantiate" target="_blank" rel="noopener">프리팹과 Instantiate</a></td><td style="text-align:left">프리팹, 충돌 처리, 태그</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">실습</td><td style="text-align:center">09.17</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">적 생성기 + 충돌 시 폭발</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">응용</td><td style="text-align:center">09.18</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">적 종류 2가지로 늘리기</td></tr><tr><td style="text-align:left"><strong>베타 타입 버전</strong></td><td style="text-align:center">이론</td><td style="text-align:center">09.19~09.21</td><td style="text-align:center">V</td><td style="text-align:left"><a href="https://www.youtube.com/results?search_query=유니티+UI+Text+Button" target="_blank" rel="noopener">유니티 UI 기초</a></td><td style="text-align:left">UI, 싱글톤 GameManager, 사운드</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">실습</td><td style="text-align:center">09.21~09.23</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">점수 UI + 게임오버 화면</td></tr><tr><td style="text-align:left"></td><td style="text-align:center">응용</td><td style="text-align:center">09.23~09.25</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">최고 점수 저장 (PlayerPrefs) + 난이도 상승</td></tr><tr><td style="text-align:left"><strong>[PART 1 총정리]</strong></td><td style="text-align:center">복습/회고</td><td style="text-align:center">09.26 ~ 09.27</td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">목차 기반 백지 인출 복습 — 싱글톤·충돌 처리 재정리</td></tr><tr><td style="text-align:left"><strong>[최종 목표 달성]</strong></td><td style="text-align:center">보상</td><td style="text-align:center"><strong>09.28</strong></td><td style="text-align:center">V</td><td style="text-align:left"></td><td style="text-align:left">슈팅게임 빌드 완성</td></tr></tbody></table></div>
+</section>
+<section><h2>챕터별 상세 학습 기록</h2>
+<h3 class="chapter">01장. 기초 문법 익히기</h3>
+<ul class="md-list">
+<li><strong>핵심 이론 정리:</strong>
+<ul class="md-sub">
+<li>변수와 자료형: <code>int</code>, <code>float</code>, <code>bool</code>, <code>string</code> — <code>float</code>는 숫자 뒤에 <code>f</code>를 붙여야 함 (<code>3.5f</code>)
+</li>
+<li>조건문 <code>if / else if / else</code>, 반복문 <code>for</code>, <code>while</code>
+</li>
+<li>함수(메서드): 반환형 + 이름 + 매개변수, 같은 코드를 여러 번 쓸 때 묶어 두기
+</li>
+<li>유니티 생명주기: <code>Start()</code>는 처음 한 번, <code>Update()</code>는 매 프레임 실행
+</li></ul>
+</li>
+<li><strong>직접 해본 실습:</strong>
+<ul class="md-sub">
+<li><code>Start()</code>에서 <code>for</code>문 두 개로 구구단 2~9단을 <code>Debug.Log</code>로 출력
+</li>
+<li>세미콜론(<code>;</code>) 빠뜨려서 컴파일 에러 → 콘솔 창 에러 메시지 읽는 법 익힘
+</li></ul>
+</li>
+<li><strong>나만의 응용 과제:</strong>
+<ul class="md-sub">
+<li>점수를 넣으면 A~F 등급을 돌려주는 <code>GetGrade(int score)</code> 함수 만들기
+</li>
+<li>0~100 범위 밖의 값이 들어오면 경고 로그 출력하도록 예외 처리 추가
+</li></ul>
+</li>
+<li><strong>궁금했던 점 &amp; 참고한 유튜브 영상:</strong>
+<ul class="md-sub">
+<li><a href="https://www.youtube.com/results?search_query=유니티+C%23+변수+자료형" target="_blank" rel="noopener">C# 변수와 자료형 검색 결과</a> : <code>float</code>에 <code>f</code>를 왜 붙이는지 (기본 소수는 <code>double</code>이라서)
+</li></ul>
+</li></ul>
+<h3 class="chapter">02장. 슈팅게임 제작 — 프로토타입 버전</h3>
+<ul class="md-list">
+<li><strong>핵심 이론 정리:</strong>
+<ul class="md-sub">
+<li>게임 오브젝트 = 빈 상자, 컴포넌트 = 기능 (Transform, Sprite Renderer, Script 등)
+</li>
+<li><code>Input.GetAxis("Horizontal")</code>로 방향키 입력 받기
+</li>
+<li><code>transform.position += dir * speed * Time.deltaTime</code> — <code>Time.deltaTime</code>을 곱해야 프레임과 상관없이 같은 속도
+</li></ul>
+</li>
+<li><strong>직접 해본 실습:</strong>
+<ul class="md-sub">
+<li>플레이어 비행기 상하좌우 이동 구현
+</li>
+<li>스페이스바를 누르면 총알이 위로 날아가도록 구현
+</li></ul>
+</li>
+<li><strong>나만의 응용 과제:</strong>
+<ul class="md-sub">
+<li>대각선으로 움직일 때 더 빨라지는 문제 발견 → <code>dir.normalized</code>로 보정
+</li>
+<li>플레이어가 화면 밖으로 나가지 않도록 <code>Mathf.Clamp</code>로 이동 범위 제한
+</li></ul>
+</li>
+<li><strong>궁금했던 점 &amp; 참고한 유튜브 영상:</strong>
+<ul class="md-sub">
+<li><a href="https://www.youtube.com/results?search_query=유니티+Input+Transform+이동" target="_blank" rel="noopener">Input과 Transform 이동 검색 결과</a> : <code>GetAxis</code>와 <code>GetAxisRaw</code>의 차이 (부드러운 가속 vs 즉시 반응)
+</li></ul>
+</li></ul>
+<h3 class="chapter">03장. 알파타입 버전</h3>
+<ul class="md-list">
+<li><strong>핵심 이론 정리:</strong>
+<ul class="md-sub">
+<li>프리팹: 자주 쓰는 오브젝트를 틀로 저장해 두고 <code>Instantiate()</code>로 복제
+</li>
+<li>충돌 처리: 양쪽에 Collider, 한쪽 이상에 Rigidbody가 있어야 <code>OnCollisionEnter</code> / <code>OnTriggerEnter</code> 호출
+</li>
+<li>태그(Tag)로 부딪힌 대상이 적인지 총알인지 구분
+</li></ul>
+</li>
+<li><strong>직접 해본 실습:</strong>
+<ul class="md-sub">
+<li>일정 시간마다 화면 위쪽 랜덤 위치에 적 생성하는 EnemyManager 구현
+</li>
+<li>총알과 적이 부딪히면 둘 다 <code>Destroy()</code> + 폭발 이펙트 생성
+</li>
+<li>화면 밖으로 나간 총알을 지우지 않아 오브젝트가 계속 쌓이는 문제 → DestroyZone 추가로 해결
+</li></ul>
+</li>
+<li><strong>나만의 응용 과제:</strong>
+<ul class="md-sub">
+<li>플레이어를 따라오는 추적형 적 추가 (30% 확률로 생성)
+</li>
+<li>적 종류마다 이동 속도를 다르게 설정
+</li></ul>
+</li>
+<li><strong>궁금했던 점 &amp; 참고한 유튜브 영상:</strong>
+<ul class="md-sub">
+<li><a href="https://www.youtube.com/results?search_query=유니티+프리팹+Instantiate" target="_blank" rel="noopener">프리팹과 Instantiate 검색 결과</a> : Collision과 Trigger를 언제 쓰는지 (물리 반응이 필요하면 Collision)
+</li></ul>
+</li></ul>
+<h3 class="chapter">04장. 베타 타입 버전</h3>
+<ul class="md-list">
+<li><strong>핵심 이론 정리:</strong>
+<ul class="md-sub">
+<li>UI: Canvas 안에 Text, Button 배치, 앵커로 화면 크기 대응
+</li>
+<li>싱글톤 패턴: GameManager를 하나만 두고 어디서든 접근 (<code>GameManager.instance</code>)
+</li>
+<li><code>PlayerPrefs</code>로 간단한 데이터(최고 점수) 저장
+</li></ul>
+</li>
+<li><strong>직접 해본 실습:</strong>
+<ul class="md-sub">
+<li>적을 맞히면 점수가 올라가는 점수 UI 구현
+</li>
+<li>플레이어가 죽으면 게임오버 패널과 다시 시작 버튼 표시
+</li>
+<li>총알 발사·폭발 효과음 추가
+</li></ul>
+</li>
+<li><strong>나만의 응용 과제:</strong>
+<ul class="md-sub">
+<li><code>PlayerPrefs.SetInt("BestScore", score)</code>로 최고 점수를 저장하고 게임오버 화면에 표시
+</li>
+<li>점수가 100점 오를 때마다 적 생성 간격이 0.1초씩 줄어드는 난이도 상승 기능 구현 (최소 0.3초)
+</li>
+<li>완성한 슈팅게임을 PC용으로 빌드해서 친구에게 플레이 테스트 받아 봄
+</li></ul>
+</li>
+<li><strong>궁금했던 점 &amp; 참고한 유튜브 영상:</strong>
+<ul class="md-sub">
+<li><a href="https://www.youtube.com/results?search_query=유니티+UI+Text+Button" target="_blank" rel="noopener">유니티 UI 기초 검색 결과</a> : 해상도가 바뀌면 UI가 밀리는 문제 → Canvas Scaler를 Scale With Screen Size로 설정
+</li></ul>
+</li></ul>
+</section>
+<section><h2>PART 1 완주 회고 (9월 28일 작성)</h2>
+<ul class="md-list">
+<li><strong>달성률:</strong> 100% — 계획한 이론·실습·응용과 총정리 복습까지 모두 끝내고 9월 28일에 PART 1 완주
+</li>
+<li><strong>가장 크게 성장했다고 느낀 부분:</strong> 책 예제를 그대로 따라 하는 데서 끝나지 않고, 대각선 이동이나 총알 정리처럼 직접 문제를 발견하고 고쳐 본 것. 콘솔 에러를 보고 원인을 찾는 게 덜 두려워졌고, 처음부터 끝까지 게임 하나를 완성해 빌드까지 해 봤다는 자신감이 생겼다.
+</li>
+<li><strong>총정리 복습 결과:</strong> 목차만 보고 백지에 개념을 적어 보니 싱글톤과 Collision/Trigger 차이가 헷갈려서, 해당 부분 코드를 다시 직접 쳐 보며 정리했다.
+</li>
+<li><strong>다음 PART로 넘어가기 전 보완할 점:</strong> 이론 단계에서 고민이 길어져 일정이 밀릴 뻔한 날이 있었으니, 모르는 부분은 표시만 해 두고 실습으로 먼저 넘어가 보기. 다음 PART에서도 응용 과제를 하나씩 꼭 해 보기.
+</li></ul>
+</section>
+  </div>
+</body>
+</html>

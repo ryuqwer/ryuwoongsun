@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>운빨존많겜 과금 구조 분석</title>
+  <style>
+    :root {
+      --deep: #2A1E4A;
+      --ink: #23193D;
+      --text: #3C3456;
+      --muted: #6E6787;
+      --violet: #6C4AD0;
+      --violet-soft: #B9AEE0;
+      --lilac: #F3EFFA;
+      --lilac-2: #EAE4FA;
+      --line: #E1DAF2;
+      --gold: #FFB800;
+      --white: #ffffff;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+      background: #ECE8F5;
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 16px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    /* 상단 네비게이션 */
+    .top-nav { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+    .back-btn {
+      display: inline-flex; align-items: center;
+      padding: 8px 16px; font-size: 0.9rem; font-weight: 700;
+      color: var(--white); background: var(--violet);
+      border-radius: 8px; text-decoration: none; white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+    .back-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* 슬라이드 카드 */
+    .slide {
+      position: relative;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 24px rgba(42, 30, 74, 0.08);
+      padding: 40px 44px 36px;
+      margin-bottom: 24px;
+    }
+    .slide.dark { background: var(--deep); color: #E9E4F7; }
+    .slide-no {
+      position: absolute; top: 18px; right: 22px;
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+    .slide.dark .slide-no { color: #9C92BE; }
+    .kicker { font-size: 0.82rem; font-weight: 700; color: var(--violet); letter-spacing: 0.04em; margin-bottom: 6px; }
+    .slide.dark .kicker { color: var(--gold); }
+    h2 { font-size: 1.7rem; font-weight: 800; color: var(--ink); margin-bottom: 24px; line-height: 1.35; }
+    .slide.dark h2 { color: var(--white); }
+    h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .slide.dark h3 { color: var(--white); }
+    p { margin-bottom: 8px; }
+    strong { color: var(--ink); }
+    .slide.dark strong { color: var(--white); }
+    ul.dots { list-style: none; }
+    ul.dots li { position: relative; padding-left: 16px; margin-bottom: 6px; }
+    ul.dots li::before { content: ""; position: absolute; left: 2px; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--violet); }
+    .slide.dark ul.dots li::before { background: var(--gold); }
+    .note { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+    .slide.dark .note { color: #9C92BE; }
+
+    /* 표지 / 섹션 */
+    .cover { padding: 72px 52px; }
+    .cover .kicker { font-size: 0.95rem; }
+    .cover h1 { font-size: 2.6rem; font-weight: 800; color: var(--white); line-height: 1.25; margin: 8px 0 28px; }
+    .cover h1 span { color: var(--gold); }
+    .cover .author { font-size: 1rem; color: #C9C0E6; }
+    .section-slide { display: flex; align-items: center; gap: 28px; padding: 56px 52px; }
+    .section-num {
+      flex-shrink: 0; width: 88px; height: 88px; border-radius: 50%;
+      background: var(--gold); color: var(--deep);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem; font-weight: 800;
+    }
+    .section-slide .kicker { margin-bottom: 2px; }
+    .section-slide h2 { margin-bottom: 6px; font-size: 2rem; }
+    .section-slide p { color: #C9C0E6; margin: 0; }
+
+    /* 공통 레이아웃 */
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(2, 1fr); }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    .card { background: var(--lilac); border-radius: 12px; padding: 18px 20px; }
+    .card.white { background: var(--white); border: 1px solid var(--line); }
+    .card.violet { background: var(--violet); color: #EFEAFD; }
+    .card.violet strong, .card.violet h3 { color: var(--white); }
+    .card.deep { background: var(--deep); color: #E1DAF2; }
+    .card.deep strong, .card.deep h3 { color: var(--white); }
+    .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--violet); color: var(--white);
+      font-size: 0.85rem; font-weight: 800; margin-bottom: 10px;
+    }
+    .num.gold { background: var(--gold); color: var(--deep); }
+    .label { font-size: 0.78rem; font-weight: 700; color: var(--violet); margin-bottom: 2px; }
+    .card.violet .label, .card.deep .label { color: var(--gold); }
+    .small { font-size: 0.9rem; }
+    .muted { color: var(--muted); }
+    .callout {
+      margin-top: 18px; padding: 16px 20px; border-radius: 12px;
+      background: var(--deep); color: var(--white); font-weight: 700; text-align: center;
+    }
+    .callout .hl { color: var(--gold); }
+
+    /* 통계 숫자 */
+    .stat { text-align: center; padding: 22px 12px; }
+    .stat .big { font-size: 2.6rem; font-weight: 800; color: var(--violet); line-height: 1.1; }
+    .stat .cap { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+
+    /* 정보 표 */
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; word-break: keep-all; }
+    th { background: var(--lilac-2); color: var(--ink); font-weight: 800; }
+    .kv td:first-child { width: 110px; font-weight: 700; color: var(--violet); }
+
+    /* 막대 차트 */
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 70px; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .bar-name { text-align: right; font-weight: 700; color: var(--ink); word-break: keep-all; }
+    .bar-track { background: var(--lilac); border-radius: 6px; height: 22px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; background: var(--violet-soft); }
+    .bar-fill.main { background: var(--violet); }
+    .bar-val { font-weight: 700; color: var(--text); }
+    .legend { display: flex; gap: 16px; font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+    /* 흐름 화살표 */
+    .flow { display: flex; align-items: stretch; gap: 10px; }
+    .flow > .card { flex: 1; }
+    .arrow { display: flex; align-items: center; color: var(--violet); font-size: 1.4rem; font-weight: 800; }
+
+    /* 단계 */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .step { border-radius: 12px; padding: 18px 16px; color: var(--white); }
+    .step .tag { font-size: 0.75rem; font-weight: 800; opacity: 0.85; }
+    .step h3 { color: var(--white); font-size: 1.15rem; margin: 4px 0 8px; }
+    .step p { font-size: 0.88rem; margin: 0; }
+    .s1 { background: #B9AEE0; color: var(--ink); } .s1 h3 { color: var(--ink); }
+    .s2 { background: #8E74DA; }
+    .s3 { background: #6C4AD0; }
+    .s4 { background: #3C2A7A; }
+
+    /* 패스 트랙 */
+    .track { display: grid; grid-template-columns: 1fr 2fr; gap: 0; margin-bottom: 12px; font-size: 0.82rem; font-weight: 800; text-align: center; }
+    .track div { padding: 6px; }
+    .track .free { background: var(--lilac-2); color: var(--violet); border-radius: 8px 0 0 8px; }
+    .track .paid { background: var(--violet); color: var(--white); border-radius: 0 8px 8px 0; }
+
+    @media (max-width: 720px) {
+      .slide { padding: 32px 22px 26px; }
+      .g3, .g4, .steps { grid-template-columns: 1fr 1fr; }
+      .g2 { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .arrow { justify-content: center; transform: rotate(90deg); }
+      .bar-row { grid-template-columns: 100px 1fr 60px; }
+      .cover h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top-nav">
+    <a href="새원본.html" class="back-btn">← 이력서로 돌아가기</a>
+  </nav>
+
+  <!-- 1. 표지 -->
+  <section class="slide dark cover">
+    <div class="kicker">AI수업 · 게임 분석</div>
+    <h1>운빨존많겜<br><span>과금 구조 분석</span></h1>
+    <div class="author">202227055 류웅선</div>
+  </section>
+
+  <!-- 2. 개요 -->
+  <section class="slide">
+    <span class="slide-no">2</span>
+    <div class="kicker">OVERVIEW</div>
+    <h2>발표 순서와 핵심 메시지</h2>
+    <div class="grid g2">
+      <div class="card">
+        <span class="num">1</span>
+        <div class="label">PART 1</div>
+        <h3>과금 조사</h3>
+        <ul class="dots small">
+          <li>과금 종류 8가지</li>
+          <li>핵심 상품과 가격대</li>
+          <li>다이아와 광고의 흐름</li>
+          <li>유저 과금 단계와 구조 특징</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="num">2</span>
+        <div class="label">PART 2</div>
+        <h3>새 과금 제안</h3>
+        <ul class="dots small">
+          <li>왜 사냥 패스에 넣나</li>
+          <li>무엇을, 패스 어디에 넣나</li>
+          <li>시즌 운영과 지켜야 할 규칙</li>
+          <li>기대 효과와 도입 단계</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card deep" style="margin-top:14px;">
+      <div class="label">핵심 메시지</div>
+      <p style="margin:0;">운빨존많겜은 “시간을 줄여 주는” 편의 과금과 다시 사는 사냥 패스로 돈을 번다. 그래서 새 상품을 늘리지 않고, 주력인 사냥 패스에 시즌 치장을 더한다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 게임 소개 -->
+  <section class="slide">
+    <span class="slide-no">3</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>운빨존많겜은 어떤 게임인가</h2>
+    <div class="grid g3">
+      <div class="card stat"><div class="big">11위</div><div class="cap">구글 플레이 매출</div></div>
+      <div class="card stat"><div class="big">6위</div><div class="cap">앱스토어 매출</div></div>
+      <div class="card stat"><div class="big">8종</div><div class="cap">과금 유형</div></div>
+    </div>
+    <p class="note">모바일인덱스 국내 실시간 매출 순위, 2026-10-29 기준</p>
+    <div class="grid g2" style="margin-top:16px;">
+      <div class="card white">
+        <h3>게임 정보</h3>
+        <table class="kv">
+          <tr><td>개발사</td><td>111%</td></tr>
+          <tr><td>장르</td><td>랜덤 디펜스</td></tr>
+          <tr><td>핵심 재미</td><td>운으로 유닛 뽑고 합성하기</td></tr>
+          <tr><td>주요 모드</td><td>협동(버스) · 대전 · 도전</td></tr>
+          <tr><td>주요 재화</td><td>다이아 · 신화석 · 츄르 등</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <span class="num gold">!</span>
+        <h3>자료의 한계</h3>
+        <ul class="dots small">
+          <li>공식 상점 목록은 공개되지 않아 나무위키·공략 사이트·DC 갤러리 공략글(대부분 2025년)을 모았다.</li>
+          <li>에너지 3배수·사냥 패스는 현재 가격, 나머지는 약 2년 전 영상 속 가격이다.</li>
+          <li>재구매 주기 같은 유저 글의 주장은 게임 안에서 다시 확인해야 한다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PART 1 -->
+  <section class="slide dark section-slide">
+    <div class="section-num">1</div>
+    <div>
+      <div class="kicker">PART 1</div>
+      <h2>과금 조사</h2>
+      <p>어떤 상품을 팔고, 누가 어떻게 사는가</p>
+    </div>
+  </section>
+
+  <!-- 5. 과금 8종 -->
+  <section class="slide">
+    <span class="slide-no">5</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>과금은 8가지 종류로 나뉜다</h2>
+    <div class="grid g4">
+      <div class="card"><span class="num">1</span><div class="label">유료 재화</div><h3>다이아 묶음</h3><p class="small">신화 유닛·일일 상점에 쓰는 기본 재화</p></div>
+      <div class="card violet"><span class="num gold">2</span><div class="label">월정액</div><h3>VIP · VVIP</h3><p class="small">1달간 2배속 + 광고 제거</p></div>
+      <div class="card violet"><span class="num gold">3</span><div class="label">영구 편의</div><h3>에너지 3배수</h3><p class="small">한 번 사면 계속. 피로도가 절반 가까이 준다</p></div>
+      <div class="card violet"><span class="num gold">4</span><div class="label">패스</div><h3>사냥 패스</h3><p class="small">과금 효율 1위. 다 채우면 다시 산다. 모드별 패스도 있다</p></div>
+      <div class="card"><span class="num">5</span><div class="label">패키지</div><h3>성장 재화 묶음</h3><p class="small">돌파 · 츄르 · 불멸석 · 월간 · 주간</p></div>
+      <div class="card"><span class="num">6</span><div class="label">이벤트 한정</div><h3>기간 한정 패키지</h3><p class="small">예: 사생대회 희망 패키지 (판매 금액 기부)</p></div>
+      <div class="card"><span class="num">7</span><div class="label">외부 연계</div><h3>플레이패스 · 실물 쿠폰</h3><p class="small">구글 구독 할인, 과자 속 쿠폰</p></div>
+      <div class="card"><span class="num">8</span><div class="label">광고</div><h3>광고 시청 보상</h3><p class="small">하루 약 16회. 무과금 유저의 매출원</p></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--violet)"></i>핵심 상품</span></div>
+  </section>
+
+  <!-- 6. 가격대 -->
+  <section class="slide">
+    <span class="slide-no">6</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>주력 상품은 1~2만 원대에 몰려 있다</h2>
+    <div class="grid" style="grid-template-columns: 3fr 2fr; gap: 24px;">
+      <div>
+        <div class="bars">
+          <div class="bar-row"><span class="bar-name">에너지 3배수</span><span class="bar-track"><span class="bar-fill main" style="display:block;width:100%"></span></span><span class="bar-val">29,000원</span></div>
+          <div class="bar-row"><span class="bar-name">VVIP*</span><span class="bar-track"><span class="bar-fill main" style="display:block;width:58.6%"></span></span><span class="bar-val">17,000원</span></div>
+          <div class="bar-row"><span class="bar-name">다이아 1,800개*</span><span class="bar-track"><span class="bar-fill" style="display:block;width:48.3%"></span></span><span class="bar-val">14,000원</span></div>
+          <div class="bar-row"><span class="bar-name">사냥 패스</span><span class="bar-track"><span class="bar-fill main" style="display:block;width:41.4%"></span></span><span class="bar-val">12,000원</span></div>
+          <div class="bar-row"><span class="bar-name">군단 강화 패키지*</span><span class="bar-track"><span class="bar-fill" style="display:block;width:37.9%"></span></span><span class="bar-val">11,000원</span></div>
+          <div class="bar-row"><span class="bar-name">VIP*</span><span class="bar-track"><span class="bar-fill" style="display:block;width:22.8%"></span></span><span class="bar-val">6,600원</span></div>
+          <div class="bar-row"><span class="bar-name">뉴비 탈출 패키지*</span><span class="bar-track"><span class="bar-fill" style="display:block;width:22.8%"></span></span><span class="bar-val">6,600원</span></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--violet)"></i>핵심 상품</span><span><i style="background:var(--violet-soft)"></i>기타 상품</span></div>
+        <p class="note">* 약 2년 전 영상 속 가격. 현재 가격과 다를 수 있다.</p>
+      </div>
+      <div class="grid" style="gap:10px; align-content:start;">
+        <div class="card"><div class="label">가장 비싼 상품</div><p class="small" style="margin:0;">에너지 3배수 29,000원. 한 번 사면 계속 쓰는 영구 상품이다.</p></div>
+        <div class="card violet"><div class="label">주력 상품</div><p class="small" style="margin:0;">VVIP 17,000원, 사냥 패스 12,000원. 매달·매 시즌 다시 산다.</p></div>
+        <div class="card"><div class="label">입문 상품</div><p class="small" style="margin:0;">VIP, 뉴비 탈출 패키지 6,600원. 첫 결제를 여는 상품이다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 핵심 상품 3가지 -->
+  <section class="slide">
+    <span class="slide-no">7</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>핵심 상품 3가지</h2>
+    <div class="grid g3">
+      <div class="card">
+        <h3>VVIP</h3>
+        <div class="stat" style="padding:6px 0 10px;text-align:left;"><div class="big" style="font-size:2rem;">17,000원*</div><div class="cap">월정액 · 1달</div></div>
+        <div class="label">주는 것</div><p><strong>2배속 + 광고 제거</strong></p>
+        <div class="label">왜 사나</div><p class="small">하루 약 600원꼴. 2배속이 없으면 협동(버스)에서 불리하다.</p>
+      </div>
+      <div class="card">
+        <h3>에너지 3배수</h3>
+        <div class="stat" style="padding:6px 0 10px;text-align:left;"><div class="big" style="font-size:2rem;">29,000원</div><div class="cap">영구 · 한 번 구매</div></div>
+        <div class="label">주는 것</div><p><strong>에너지 배수 3배</strong></p>
+        <div class="label">왜 사나</div><p class="small">게임 피로도가 절반 가까이 준다는 평가 (유저 주장)</p>
+      </div>
+      <div class="card">
+        <h3>사냥 패스</h3>
+        <div class="stat" style="padding:6px 0 10px;text-align:left;"><div class="big" style="font-size:2rem;">12,000원</div><div class="cap">시즌 패스 · 다시 살 수 있음</div></div>
+        <div class="label">주는 것</div><p><strong>열쇠 · 초대장</strong></p>
+        <div class="label">왜 사나</div><p class="small">공략마다 과금 효율 1위. 배수를 켜면 약 2.5일마다 다시 산다.</p>
+      </div>
+    </div>
+    <div class="callout">소과금 유저의 기본 세트 = <span class="hl">VVIP + 사냥 패스</span> (+ 에너지 3배수)</div>
+    <p class="note">* 약 2년 전 영상 속 가격</p>
+  </section>
+
+  <!-- 8. 다이아와 광고 -->
+  <section class="slide">
+    <span class="slide-no">8</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>다이아와 광고는 결제로 이어진다</h2>
+    <div class="grid g2">
+      <div>
+        <h3>다이아의 흐름</h3>
+        <div class="flow">
+          <div class="card">
+            <div class="label">얻는 곳</div>
+            <p class="small">이벤트 · 길드 · 도전 모드 상점 · 퀘스트 → 조금</p>
+            <p class="small" style="margin:0;"><strong>결제 → 많이</strong></p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="card violet" style="flex:0 0 auto;display:flex;align-items:center;"><h3 style="margin:0;">다이아</h3></div>
+        </div>
+        <div class="card white" style="margin-top:10px;">
+          <div class="label">쓰는 곳</div>
+          <ul class="dots small">
+            <li>신화 유닛 첫 획득 (3,000개)</li>
+            <li>일일 상점: 열쇠 · 금고 · 머니건 · 행운석 등</li>
+            <li>업적 “다이아수저”: 10만 개 소비</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <h3>광고에서 구독으로</h3>
+        <div class="card">
+          <div class="label">무과금 유저</div>
+          <p class="small" style="margin:0;">광고를 보고 보상을 받는다. 하루 약 16회, 무료 열쇠는 하루 2회</p>
+        </div>
+        <div class="arrow" style="justify-content:center;padding:4px 0;">↓ <span class="small" style="margin-left:8px;font-weight:700;">광고가 귀찮아지면</span></div>
+        <div class="card violet">
+          <div class="label">VVIP 구독</div>
+          <p class="small" style="margin:0;">광고 제거 + 2배속</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout">무과금은 광고로, <span class="hl">광고가 싫은 유저는 구독으로</span> 매출을 낸다.</div>
+  </section>
+
+  <!-- 9. 과금 4단계 -->
+  <section class="slide">
+    <span class="slide-no">9</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>유저는 4단계로 과금한다</h2>
+    <div class="steps">
+      <div class="step s1"><div class="tag">STEP 1</div><h3>무과금</h3><p>일일 상점, 광고 무료 열쇠, 퀘스트·업적 다이아</p></div>
+      <div class="step s2"><div class="tag">STEP 2</div><h3>소과금</h3><p>VVIP + 사냥 패스 (+ 에너지 3배수)</p></div>
+      <div class="step s3"><div class="tag">STEP 3</div><h3>중과금</h3><p>소과금 + 배수팩 + 츄르팩, 월간 한정팩(불멸 펫)</p></div>
+      <div class="step s4"><div class="tag">STEP 4</div><h3>고과금</h3><p>돌파 · 월간 · 주간 패키지 모두, 사냥 패스 반복 구매</p></div>
+    </div>
+    <p class="note">출처: DC 갤러리 “카스트별 과금 유형 추천” (2025.5) · 유저 의견</p>
+  </section>
+
+  <!-- 10. 구조 특징 5가지 -->
+  <section class="slide">
+    <span class="slide-no">10</span>
+    <div class="kicker">PART 1 · 과금 조사</div>
+    <h2>과금 구조의 특징 5가지</h2>
+    <div class="grid" style="grid-template-columns: 1fr 2fr; gap: 16px;">
+      <div class="card deep" style="display:flex;flex-direction:column;justify-content:center;">
+        <h3 style="font-size:1.5rem;line-height:1.3;">시간을 파는<br><span style="color:var(--gold);">게임</span></h3>
+        <p class="small" style="margin:0;">2배속, 광고 제거, 에너지 배수처럼 플레이 시간을 줄여 주는 상품이 매출의 중심이다.</p>
+      </div>
+      <div class="grid g2" style="gap:10px;">
+        <div class="card"><span class="num">1</span><h3>입문 문턱이 낮다</h3><p class="small" style="margin:0;">추천 과금이 VVIP와 사냥 패스 두 개뿐이라 소과금 유저가 넓다</p></div>
+        <div class="card"><span class="num">2</span><h3>편의 과금이 중심</h3><p class="small" style="margin:0;">2배속 · 광고 제거 · 에너지 배수가 플레이 시간을 줄여 준다</p></div>
+        <div class="card"><span class="num">3</span><h3>다시 사는 패스</h3><p class="small" style="margin:0;">다 채우면 다시 산다. 많이 하는 유저일수록 매출이 커진다</p></div>
+        <div class="card"><span class="num">4</span><h3>광고와 구독의 연결</h3><p class="small" style="margin:0;">무과금은 광고로, 광고가 싫은 유저는 VVIP로 매출을 낸다</p></div>
+        <div class="card" style="grid-column: span 2;"><span class="num">5</span><h3>고과금은 성장 재화 패키지</h3><p class="small" style="margin:0;">신화석 · 츄르 · 불멸석 · 열쇠를 패키지로 판다</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. PART 2 -->
+  <section class="slide dark section-slide">
+    <div class="section-num">2</div>
+    <div>
+      <div class="kicker">PART 2</div>
+      <h2>새 과금 제안</h2>
+      <p>사냥 패스에 시즌 치장 보상을 더한다</p>
+    </div>
+  </section>
+
+  <!-- 12. 제안 -->
+  <section class="slide">
+    <span class="slide-no">12</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>제안: 사냥 패스에 시즌 치장을 넣는다</h2>
+    <div class="card deep">
+      <div class="label">한 줄 요약</div>
+      <h3 style="font-size:1.2rem;">시즌마다 운빨 연출 1종 + 게임판 테마 1종을 사냥 패스 보상에 넣는다</h3>
+      <p class="small" style="margin:0;">치장을 따로 팔지 않고 패스를 더 사고 싶게 만드는 데 쓴다. 캐릭터 스킨과 프로필은 이미 있으므로 제외한다.</p>
+    </div>
+    <h3 style="margin-top:22px;">왜 패스에 넣나</h3>
+    <div class="grid g4">
+      <div class="card"><span class="num">1</span><h3>단독으로는 약하다</h3><p class="small" style="margin:0;">연출과 배경은 따로 돈 주고 사기에는 가치가 작게 느껴진다</p></div>
+      <div class="card"><span class="num">2</span><h3>사냥 패스가 주력이다</h3><p class="small" style="margin:0;">공략마다 과금 효율 1위. 소과금도 VVIP와 함께 가장 먼저 산다</p></div>
+      <div class="card"><span class="num">3</span><h3>패스는 다시 산다</h3><p class="small" style="margin:0;">다 채우면 다시 산다. 치장이 다시 살 이유를 하나 더 만든다</p></div>
+      <div class="card"><span class="num">4</span><h3>첫 결제 후보가 된다</h3><p class="small" style="margin:0;">성장 효율만 보고는 안 사던 무과금 유저도 “이번 시즌 한정” 때문에 산다</p></div>
+    </div>
+  </section>
+
+  <!-- 13. 무엇을 넣나 -->
+  <section class="slide">
+    <span class="slide-no">13</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>무엇을 넣나: 운빨 연출과 게임판 테마</h2>
+    <div class="grid g2">
+      <div class="card">
+        <span class="num gold">★</span>
+        <h3>운빨 연출</h3>
+        <p class="small muted">운이 좋은 순간의 연출을 바꾼다</p>
+        <table class="kv">
+          <tr><td>언제</td><td>신화 유닛 등장 · 합성 성공 · 확률 도전 성공</td></tr>
+          <tr><td>예시</td><td>잭팟 슬롯 · 네잎클로버 · 번개 · 폭죽</td></tr>
+          <tr><td>보이는 곳</td><td>내 화면 + 협동·대전 상대 화면</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <span class="num gold">▦</span>
+        <h3>게임판 테마</h3>
+        <p class="small muted">전투 화면의 배경을 바꾼다</p>
+        <table class="kv">
+          <tr><td>바뀌는 것</td><td>전투 배경 · 길 모양 · 배치 칸 무늬 · 배경 음악</td></tr>
+          <tr><td>예시</td><td>가을 숲 · 눈 덮인 마을 · 용암 지대</td></tr>
+          <tr><td>보이는 곳</td><td>내 화면</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="callout">두 치장 모두 능력치와 확률에는 영향이 없다 → <span class="hl">대전 모드의 공정성을 지킨다</span></div>
+  </section>
+
+  <!-- 14. 패스 안 위치 -->
+  <section class="slide">
+    <span class="slide-no">14</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>패스 안 어디에 넣나</h2>
+    <div class="track"><div class="free">무료 구간</div><div class="paid">유료 구간</div></div>
+    <div class="grid g3">
+      <div class="card"><span class="num">1</span><div class="label">무료 첫 단계</div><h3>운빨 연출 체험권 (10판)</h3><p class="small" style="margin:0;">무과금 유저가 직접 써 보고 패스 구매를 고민하게 한다</p></div>
+      <div class="card violet"><span class="num gold">2</span><div class="label">유료 중간 단계</div><h3>시즌 게임판 테마</h3><p class="small" style="margin:0;">패스를 산 뒤 일찍 받아서 바로 써 보게 한다</p></div>
+      <div class="card violet"><span class="num gold">3</span><div class="label">유료 마지막 단계</div><h3>시즌 운빨 연출</h3><p class="small" style="margin:0;">패스를 끝까지 채울 목표가 된다</p></div>
+    </div>
+    <div class="callout">기존 보상(열쇠 · 초대장)은 그대로 둔다. <span class="hl">치장은 줄이지 않고 더하는 보상이다.</span></div>
+  </section>
+
+  <!-- 15. 재구매와 시즌 종료 -->
+  <section class="slide">
+    <span class="slide-no">15</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>다시 살 때와 시즌이 끝난 뒤</h2>
+    <div class="grid" style="grid-template-columns: 3fr 2fr; gap: 16px;">
+      <div>
+        <h3>같은 시즌에 패스를 다시 살 때</h3>
+        <table>
+          <tr><th>회차</th><th>치장 자리 보상</th></tr>
+          <tr><td>1회차</td><td>게임판 테마 + 운빨 연출 (기본 색)</td></tr>
+          <tr><td>3회차</td><td>운빨 연출 색 바꾼 버전 (예: 금색)</td></tr>
+          <tr><td>그 외</td><td>소량 다이아</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>왜 이렇게 하나</h3>
+        <ul class="dots small">
+          <li>치장은 한 번만 받는다.</li>
+          <li>3회차 색 변형은 많이 하는 유저에게 주는 작은 자랑거리다.</li>
+          <li>그 이상 늘리지 않아 무리한 반복 구매를 막는다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:14px;">
+      <div class="card white">
+        <h3>모드별 패스</h3>
+        <ul class="dots small">
+          <li>모드 분위기의 게임판을 넣는다</li>
+          <li>예: 지옥 패스 → 용암 게임판</li>
+          <li>모드별 패스를 살 이유가 된다</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h3>지난 시즌 치장</h3>
+        <ul class="dots small">
+          <li>시즌이 끝나면 패스에서 빠진다</li>
+          <li>1년 뒤 다이아로만 다시 판다</li>
+          <li>“다시는 못 얻는다”고 하지 않는다</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. 시즌 테마 예시 -->
+  <section class="slide">
+    <span class="slide-no">16</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>시즌 테마 예시</h2>
+    <table>
+      <tr><th>시즌</th><th>운빨 연출</th><th>게임판 테마</th></tr>
+      <tr><td><strong>11월</strong></td><td>낙엽 회오리</td><td>가을 숲</td></tr>
+      <tr><td><strong>12월</strong></td><td>선물 상자 폭발</td><td>눈 덮인 마을</td></tr>
+      <tr><td><strong>1월</strong></td><td>복주머니 잭팟</td><td>설날 장터</td></tr>
+      <tr><td><strong>2월</strong></td><td>하트 폭죽</td><td>초콜릿 공장</td></tr>
+      <tr><td><strong>컬래버</strong></td><td>협업 브랜드 연출</td><td>협업 브랜드 게임판 (예: 과자 공장)</td></tr>
+    </table>
+    <div class="card" style="margin-top:14px;">
+      <div class="label">만드는 비용 줄이기</div>
+      <p class="small" style="margin:0;">연출은 틀 하나에 색 · 모양 · 소리만 바꾸고, 게임판은 배치 구조를 그대로 둔 채 배경만 바꾼다.</p>
+    </div>
+  </section>
+
+  <!-- 17. 규칙 4가지 -->
+  <section class="slide">
+    <span class="slide-no">17</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>지켜야 할 규칙 4가지</h2>
+    <div class="grid g2">
+      <div class="card"><span class="num">1</span><h3>게임판은 길과 배치 칸이 잘 보여야 한다</h3><p class="small" style="margin:0;">랜덤 디펜스는 유닛 위치와 적의 이동을 빠르게 읽어야 한다. 배경이 복잡하면 플레이가 어려워진다.</p></div>
+      <div class="card"><span class="num">2</span><h3>운빨 연출은 2초 안에 끝난다</h3><p class="small" style="margin:0;">연출이 길면 2배속 플레이의 흐름이 끊긴다.</p></div>
+      <div class="card"><span class="num">3</span><h3>“상대 연출 끄기” 설정을 둔다</h3><p class="small" style="margin:0;">협동·대전 중 상대 연출이 방해가 되거나 저사양 폰이 느려지는 것을 막는다.</p></div>
+      <div class="card"><span class="num">4</span><h3>결과에 영향이 없다고 밝힌다</h3><p class="small" style="margin:0;">확률 오류(2026.2) 뒤라 “이 연출을 끼면 신화가 잘 뜬다” 같은 오해를 미리 막는다.</p></div>
+    </div>
+  </section>
+
+  <!-- 18. 기대 효과 -->
+  <section class="slide">
+    <span class="slide-no">18</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>기대 효과와 걱정되는 점</h2>
+    <div class="grid g2">
+      <div>
+        <h3>기대 효과</h3>
+        <div class="grid" style="gap:8px;">
+          <div class="card"><strong>✓ 패스 첫 구매 증가</strong><p class="small" style="margin:2px 0 0;">체험권으로 연출을 써 본 무과금 유저가 첫 패스를 산다</p></div>
+          <div class="card"><strong>✓ 패스 재구매 유지</strong><p class="small" style="margin:2px 0 0;">새 치장이 다음 시즌 패스를 살 이유가 된다</p></div>
+          <div class="card"><strong>✓ 새 상품 없이 매출 증가</strong><p class="small" style="margin:2px 0 0;">“또 과금 상품이 생겼다”는 불만이 적다</p></div>
+          <div class="card"><strong>✓ 협동 화면에서 홍보</strong><p class="small" style="margin:2px 0 0;">상대 화면의 연출이 “저거 어디서 받았지?”를 만든다</p></div>
+        </div>
+      </div>
+      <div>
+        <h3>걱정되는 점 → 대응</h3>
+        <table>
+          <tr><th>걱정</th><th>대응</th></tr>
+          <tr><td>시즌마다 만드는 비용</td><td>연출 틀을 다시 쓰고 색·모양·소리만 바꾼다</td></tr>
+          <tr><td>놓치면 못 얻는다는 압박</td><td>1년 뒤 다이아 상점에 다시 판다</td></tr>
+          <tr><td>치장에 관심 없는 유저</td><td>기존 성장 보상을 그대로 두므로 손해가 없다</td></tr>
+          <tr><td>화면 방해</td><td>가독성 규칙과 “상대 연출 끄기” 설정으로 막는다</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19. 성과 지표 -->
+  <section class="slide">
+    <span class="slide-no">19</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>성과는 이렇게 확인한다</h2>
+    <table>
+      <tr><th>지표</th><th>보는 이유</th></tr>
+      <tr><td>패스 첫 구매 유저 수</td><td>도입 전 시즌과 비교해 치장이 첫 결제를 늘렸는지</td></tr>
+      <tr><td>체험권 사용 유저의 패스 구매율</td><td>체험권이 실제 구매로 이어지는지</td></tr>
+      <tr><td>시즌당 패스 평균 구매 횟수</td><td>재구매가 늘었는지, 지나치게 늘지는 않았는지</td></tr>
+      <tr><td>다음 시즌 패스 재구매율</td><td>시즌 테마가 다음 시즌까지 이어지게 하는지</td></tr>
+      <tr><td>연출 · 테마 장착률</td><td>받은 치장을 실제로 쓰는지</td></tr>
+      <tr><td>“상대 연출 끄기” 사용률</td><td>연출이 플레이에 방해가 되는지</td></tr>
+    </table>
+  </section>
+
+  <!-- 20. 도입 3단계 -->
+  <section class="slide">
+    <span class="slide-no">20</span>
+    <div class="kicker">PART 2 · 새 과금 제안</div>
+    <h2>도입은 3단계로 한다</h2>
+    <div class="flow">
+      <div class="card">
+        <div class="label">1시즌 · 시험</div>
+        <ul class="dots small">
+          <li>사냥 패스에 테마 + 연출</li>
+          <li>무료 연출 체험권 지급</li>
+          <li>첫 구매 · 전환율 확인</li>
+        </ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="card">
+        <div class="label">2~3시즌 · 확장</div>
+        <ul class="dots small">
+          <li>3회차 색 변형 보상</li>
+          <li>모드별 패스 전용 테마</li>
+          <li>지표가 좋을 때만 확장</li>
+        </ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="card violet">
+        <div class="label">1년 뒤 · 운영</div>
+        <ul class="dots small">
+          <li>지난 치장 다이아 판매</li>
+          <li>컬래버 시즌 운영</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">시험 → 확장 → 운영. <span class="hl">단계마다 지표를 보고 다음 단계로 넘어간다.</span></div>
+  </section>
+
+  <!-- 21. 정리 -->
+  <section class="slide dark">
+    <span class="slide-no">21</span>
+    <div class="kicker">정리</div>
+    <h2>운빨존많겜 과금, 이렇게 본다</h2>
+    <div class="grid" style="gap:12px;">
+      <div style="display:flex;gap:16px;align-items:flex-start;"><span class="num gold" style="flex-shrink:0;margin:0;">1</span><p style="margin:0;">운빨존많겜은 시간을 줄여 주는 편의 과금(VVIP · 에너지 배수)과 다시 사는 사냥 패스로 소과금 유저를 넓게 만든다.</p></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;"><span class="num gold" style="flex-shrink:0;margin:0;">2</span><p style="margin:0;">새 과금은 상품을 늘리지 않는다. 주력인 사냥 패스에 시즌마다 운빨 연출과 게임판 테마를 더한다.</p></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;"><span class="num gold" style="flex-shrink:0;margin:0;">3</span><p style="margin:0;">능력치를 팔지 않으므로 대전의 공정성을 지키면서 패스 첫 구매와 재구매를 늘린다.</p></div>
+    </div>
+  </section>
+
+  <!-- 22. 출처 -->
+  <section class="slide">
+    <span class="slide-no">22</span>
+    <div class="kicker">APPENDIX</div>
+    <h2>출처와 자료의 한계</h2>
+    <ul class="dots small">
+      <li>나무위키 “운빨존많겜” (2026-10-20 수정본)</li>
+      <li>DC 운빨존많겜 갤러리 “뉴비 초반 가이드 (과금, 신화 순서, 재화 사용)” (2025.11.30)</li>
+      <li>DC 운빨존많겜 갤러리 “카스트별 과금 유형 추천” (2025.5.22)</li>
+      <li>DC 운빨존많겜 갤러리 “뉴비용 공략” (2025.2.6, 3.28 수정)</li>
+      <li>게임오릭션 “운빨존많겜 공략 및 티어표” (2025.3.29)</li>
+      <li>YouTube “운빨존많겜의 과금형 패키지는 어떤 것들이 있을까?” (약 2년 전, 가격 출처)</li>
+      <li>모바일인덱스 국내 실시간 매출 순위 (2026-10-29)</li>
+    </ul>
+    <div class="card" style="margin-top:14px;">
+      <div class="label">자료의 한계</div>
+      <p class="small" style="margin:0;">공식 상점 목록이 아닌 커뮤니티·공략 자료를 모았다. 별표(*) 가격은 오래된 자료라 현재와 다를 수 있다. 사냥 패스의 단계 수와 무료·유료 구간 구성은 확인하지 못해, 제안의 단계 위치와 수치는 제안 값이다.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

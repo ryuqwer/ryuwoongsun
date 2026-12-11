@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>트릭컬 리바이브 핵심 시스템 재미요소 분석</title>
+  <style>
+    :root {
+      --bg-color: #f7f9fa;
+      --card-bg: #ffffff;
+      --primary: #4a6cf7;
+      --primary-light: #eef2ff;
+      --secondary: #ff7675;
+      --accent: #fdcb6e;
+      --text-main: #2d3436;
+      --text-sub: #636e72;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 25px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border-radius: 20px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #1e272e;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-sub);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2d3436;
+    }
+
+    .card-title .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .section-desc {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    ul.feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    ul.feature-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.98rem;
+    }
+
+    ul.feature-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: -2px;
+      color: var(--primary);
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    ul.feature-list li strong {
+      color: #1e272e;
+      font-weight: 700;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .conclusion-box {
+      background: linear-gradient(135deg, #f0f4ff, #faf5ff);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 10px;
+    }
+
+    .conclusion-box h3 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .conclusion-box p {
+      color: #334155;
+      font-size: 0.98rem;
+    }
+
+    /* 상단 네비게이션 (이력서로 돌아가기) */
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .back-btn:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <nav class="top-nav">
+      <a href="새원본.html" class="back-btn">← 이력서로 돌아가기</a>
+    </nav>
+
+    <header>
+      <span class="badge">Game System Analysis</span>
+      <h1>《트릭컬 리바이브》 핵심 시스템 재미 요소 분석</h1>
+      <p class="subtitle">물리 기반 캐주얼 미니게임과 테마극장 내러티브가 만드는 차별화된 몰입 구조</p>
+    </header>
+
+    <!-- 1. 리프레시 루프: 미니게임 -->
+    <div class="card">
+      <div class="card-title">
+        <h2>1. 이벤트 미니게임: 물리 엔진과 아케이드를 활용한 '순수 플레이의 쾌감'</h2>
+      </div>
+      <p class="section-desc">육성 스펙 부담을 완전히 덜어내고 직관적인 규칙과 돌발 변수로 재미를 주는 아케이드 시스템</p>
+      <ul class="feature-list">
+        <li>
+          <strong>인지 부하 없는 직관적인 클래식 룰 (사도 균형 잡기 & 타이밍 스태킹):</strong>
+          사도들을 위태롭게 떨어뜨려 쌓아 올리는 물리 균형 잡기 퍼즐이나, 좁은 발판 위에 테트리스형 블록을 쌓는 스태킹처럼 화면을 보자마자 조작법을 알 수 있는 룰을 채택합니다. 별도의 튜토리얼을 읽지 않아도 첫 터치부터 즉각적인 몰입이 가능합니다.
+        </li>
+        <li>
+          <strong>물리 엔진과 SD 캐릭터가 빚어내는 돌발 상황:</strong>
+          정밀하게 계산해도 둥글둥글한 사도들의 외형 판정과 중심축에 의해 뜻밖의 방향으로 튕겨 나가거나 무너지는 물리적 변수가 발생합니다.
+        </li>
+        <li>
+          <strong>스펙 배제를 통한 '순수 조작 기반 공정성':</strong>
+          사도 육성 레벨이나 보드 수치가 일절 개입하지 않는 완전 독립 룰로 작동합니다. 신규 유저와 고스펙 유저 모두 동일선상에서 순수한 컨트롤과 감각만으로 승부하며, 필수 보상 컷은 낮추고 고득점 스코어 어택을 통해 자발적인 리트라이를 유도합니다.
+        </li>
+      </ul>
+    </div>
+
+    <!-- 2. 내러티브 루프: 테마극장 -->
+    <div class="card">
+      <div class="card-title">
+        <h2>2. 내러티브 루프: 테마극장과 캐릭터 빌딩 시스템</h2>
+      </div>
+      <p class="section-desc">단순 수치 소비를 넘어 캐릭터를 '대체 불가능한 애정의 대상'으로 각인시키는 서사 및 BM 트리거</p>
+      <ul class="feature-list">
+        <li>
+          <strong>안티 클리셰(Anti-cliché)와 페이소스:</strong>
+          완벽하고 고결한 영웅 대신 허당기, 찌질함, 속물성 등 결함을 가감 없이 드러내는 사도들의 소동극을 전면에 내세웁니다. 유저는 캐릭터를 숭배하는 것이 아니라 '귀엽고 손이 많이 가는 사고뭉치'로 바라보며 보호 본능과 친근감을 품게 되고, 후반부 결핍과 씁쓸한 진심이 드러날 때 깊은 감정적 여운을 경험합니다.
+        </li>
+        <li>
+          <strong>스킵(Skip)을 방지하는 애니메이션 템포 연출:</strong>
+          정적인 텍스트 창 나열을 탈피하고 볼 늘리기, 일그러진 표정, 프레임 아웃 등 역동적인 SD 컷씬과 서브컬처 밈을 적재적소에 배치합니다. 유저가 스토리를 건너뛰지 않고 짧은 코믹 애니메이션을 보듯 끝까지 정주행하도록 설계되었습니다.
+        </li>
+        <li>
+          <strong>서사가 성능을 압도하는 과금 심리 트리거:</strong>
+          스토리 진행과 이벤트 연동 콘텐츠를 통해 픽업 사도의 성격과 서사를 확실하게 각인시킵니다. 수치적 성능이나 티어표에만 의존하던 계산적 접근을 "스토리를 보고 나니 반드시 데려와야겠다"는 애정 기반의 감정적 소비로 전환시켜 픽업 소환의 핵심 동력을 만듭니다.
+        </li>
+      </ul>
+    </div>
+
+    <!-- 시스템 종합 구조도 -->
+    <div class="card">
+      <div class="card-title">
+        <h2>3. 시스템 종합 구조도</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>담당 시스템</th>
+              <th>유저 경험 (UX)</th>
+              <th>게임 내 핵심 역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>리프레시 (Refresh)</strong></td>
+              <td>물리 기반 미니게임 (사도 쌓기, 블록 스태킹 등)</td>
+              <td>스펙 부담 없는 물리 퍼즐의 손맛, 아케이드 쾌감</td>
+              <td>일일 숙제 피로도 완화 & 순수 플레이 재미 제공</td>
+            </tr>
+            <tr>
+              <td><strong>감정 (Emotional)</strong></td>
+              <td>테마극장 (이벤트 스토리 & SD 연출)</td>
+              <td>결함 있는 캐릭터의 코미디와 씁쓸한 여운</td>
+              <td>IP 팬덤 락인(Lock-in) & 픽업 캐릭터 BM 견인</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="conclusion-box">
+        <h3>시스템 분석 시사점</h3>
+        <p>
+          《트릭컬 리바이브》는 <strong>[스펙 무관 물리/아케이드 미니게임]</strong>을 통해 반복 파밍의 숙제 피로도를 낮추고 즉각적인 원초적 조작 재미를 주며, <strong>[테마극장]</strong>을 통해 결함 있는 사도들을 단순한 숫자가 아닌 '대체 불가능한 애정의 대상'으로 각인시킵니다. 이 두 축이 결합하여 라이트 유저의 이탈을 막고 장기 라이브 서비스를 견인하는 탄탄한 팬덤 락인(Lock-in) 구조를 완성하고 있습니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
